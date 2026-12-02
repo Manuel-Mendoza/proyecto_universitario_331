@@ -1,0 +1,155 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+{% block title %}Nueva consulta{% endblock %}
+{% block content %}
+  <p class="text-primary fw-semibold mb-2">CONSULTAS</p>
+  <h1 class="h2">Nueva consulta</h1>
+  <p class="text-muted mb-4">Registra la consulta, el diagnóstico y la receta del animal.</p>
+  <form method="post" onsubmit="return false;">
+    <div class="cam-tabs" data-tabs>
+      <ul class="nav nav-tabs mb-4" role="tablist" aria-label="Secciones de la consulta">
+        <li class="nav-item" role="presentation"><button class="nav-link active" id="tab-datos" type="button" role="tab" aria-selected="true" aria-controls="panel-datos" data-tab="datos">Datos</button></li>
+        <li class="nav-item" role="presentation"><button class="nav-link" id="tab-diagnostico" type="button" role="tab" aria-selected="false" aria-controls="panel-diagnostico" data-tab="diagnostico">Diagnóstico</button></li>
+        <li class="nav-item" role="presentation"><button class="nav-link" id="tab-receta" type="button" role="tab" aria-selected="false" aria-controls="panel-receta" data-tab="receta">Receta</button></li>
+      </ul>
+
+      <div id="panel-datos" class="cam-tab-panel" role="tabpanel" aria-labelledby="tab-datos" tabindex="0">
+        <section class="card" aria-labelledby="new-consultation-title">
+          <div class="card-body">
+            <h2 id="new-consultation-title" class="h4 mb-3">Datos de la consulta</h2>
+            <div class="row g-4">
+              <div class="col-md-6">
+                <label for="consulta_animal" class="form-label">Animal</label>
+                <select id="consulta_animal" name="animal" class="form-select">
+                  <option value="">Selecciona un animal</option>
+                  {% for animal in animales %}
+                  <option value="{{ animal.id }}">{{ animal.nombre_a|default:"Sin nombre" }} ({{ animal.nombre_especie }})</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-6">
+                <span id="consulta-fecha-label" class="form-label d-block">Fecha y hora</span>
+                <div class="cam-readonly-field" aria-labelledby="consulta-fecha-label">
+                  <time id="fecha_hora" datetime="{{ fecha_consulta|date:'c' }}">{{ fecha_consulta|date:'d/m/Y H:i' }}</time>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label for="motivo" class="form-label">Motivo</label>
+                <input id="motivo" name="motivo" class="form-control" type="text" placeholder="Ej.: Control general" />
+              </div>
+              <div class="col-md-6">
+                <label for="peso_actual" class="form-label">Peso actual (kg)</label>
+                <input id="peso_actual" name="peso_actual" class="form-control" type="number" min="0.01" step="0.01" />
+              </div>
+              <div class="col-md-6">
+                <label for="veterinario" class="form-label">Veterinario</label>
+                <select id="veterinario" name="veterinario" class="form-select">
+                  <option value="">Selecciona un veterinario</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label for="sintomas" class="form-label">Síntomas</label>
+                <textarea id="sintomas" name="sintomas" class="form-control" rows="3"></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="panel-diagnostico" class="cam-tab-panel" role="tabpanel" aria-labelledby="tab-diagnostico" tabindex="0">
+        <section class="card" aria-labelledby="new-diagnosis-title">
+          <div class="card-body">
+            <h2 id="new-diagnosis-title" class="h4 mb-3">Diagnóstico</h2>
+            <div class="row g-4">
+              <div class="col-12">
+                <label for="diagnostico" class="form-label">Diagnóstico</label>
+                <textarea id="diagnostico" name="diagnostico" class="form-control" rows="3"></textarea>
+              </div>
+              <div class="col-12">
+                <label for="observaciones_hm" class="form-label">Observaciones del historial</label>
+                <textarea id="observaciones_hm" name="observaciones_hm" class="form-control" rows="3"></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="panel-receta" class="cam-tab-panel" role="tabpanel" aria-labelledby="tab-receta" tabindex="0">
+        <section class="card" aria-labelledby="new-prescription-title">
+          <div class="card-body">
+            <h2 id="new-prescription-title" class="h4 mb-3">Receta</h2>
+            <div class="row g-4 mb-4">
+              <div class="col-md-6">
+                <span id="receta-fecha-label" class="form-label d-block">Fecha de emisión</span>
+                <div class="cam-readonly-field" aria-labelledby="receta-fecha-label">
+                  <time id="fecha_emision" datetime="{{ fecha_emision|date:'Y-m-d' }}">{{ fecha_emision|date:'d/m/Y' }}</time>
+                </div>
+              </div>
+              <div class="col-12">
+                <label for="indicaciones_rece" class="form-label">Indicaciones</label>
+                <textarea id="indicaciones_rece" name="indicaciones_rece" class="form-control" rows="3"></textarea>
+              </div>
+              <div class="col-12">
+                <label for="observaciones_rece" class="form-label">Observaciones de la receta</label>
+                <textarea id="observaciones_rece" name="observaciones_rece" class="form-control" rows="2"></textarea>
+              </div>
+            </div>
+
+            <h3 class="h5 mb-3">Medicamentos</h3>
+            <div id="receta-lineas" class="d-grid gap-3 mb-3" data-dosis-url="{% url 'consulta-dosis' %}">
+              <div class="receta-linea border rounded p-3">
+                <div class="row g-3">
+                  <div class="col-12">
+                    <label class="form-label d-block">Medicamento
+                      <select name="medicamento" class="form-select">
+                        <option value="">Selecciona un medicamento</option>
+                        {% for medicamento in medicamentos %}
+                        <option value="{{ medicamento.id }}">{{ medicamento.principio_activo }} ({{ medicamento.tipo_medicamento }}) · {{ medicamento.presentacion }}</option>
+                        {% endfor %}
+                      </select>
+                    </label>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label d-block">Dosis calculada
+                      <input name="dosis_calculada_re" class="form-control receta-auto" type="text" />
+                    </label>
+                    <span class="form-text receta-dosis-ayuda d-block" aria-live="polite"></span>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label d-block">Frecuencia
+                      <input name="frecuencias_horas_re" class="form-control receta-auto" type="text" />
+                    </label>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label d-block">Duración (días)
+                      <input name="duracion_dias_re" class="form-control" type="number" min="1" step="1" />
+                    </label>
+                  </div>
+                  <div class="col-md-8">
+                    <label class="form-label d-block">Instrucciones
+                      <input name="instrucciones_re" class="form-control" type="text" />
+                    </label>
+                  </div>
+                  <div class="col-12 text-end">
+                    <button class="btn btn-sm btn-outline-primary receta-quitar" type="button">Quitar medicamento</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button id="receta-agregar" class="btn btn-outline-primary" type="button">Agregar medicamento</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-3">
+      <button class="btn btn-primary" type="button" disabled>Guardar consulta</button>
+      <button class="btn btn-outline-primary" type="reset">Limpiar campos</button>
+      <a class="btn btn-light" href="{% url 'consulta-list' %}">Volver a consultas</a>
+    </div>
+  </form>
+{% endblock %}
+{% block scripts %}
+  <script src="{% static 'js/tabs.js' %}" defer></script>
+  <script src="{% static 'js/receta.js' %}" defer></script>
+{% endblock %}

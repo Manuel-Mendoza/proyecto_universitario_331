@@ -1,0 +1,73 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+{% block title %}Compra {{ compra.numero_factura }}{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <p class="text-primary fw-semibold mb-2">INVENTARIO</p>
+      <h1 class="h2">Compra del {{ compra.fecha_compra|date:"d/m/Y H:i" }}</h1>
+      <p class="text-muted mb-0">{{ compra.nombre_proveedor }} · factura {{ compra.numero_factura }}</p>
+    </div>
+    <a class="btn btn-light" href="{% url 'compra-list' %}">Volver a compras</a>
+  </div>
+
+  <div class="cam-tabs" data-tabs>
+    <ul class="nav nav-tabs mb-4" role="tablist" aria-label="Secciones de la compra">
+      <li class="nav-item" role="presentation"><button class="nav-link active" id="tab-datos" type="button" role="tab" aria-selected="true" aria-controls="panel-datos" data-tab="datos">Datos</button></li>
+      <li class="nav-item" role="presentation"><button class="nav-link" id="tab-productos" type="button" role="tab" aria-selected="false" aria-controls="panel-productos" data-tab="productos">Productos</button></li>
+    </ul>
+    <div id="panel-datos" class="cam-tab-panel" role="tabpanel" aria-labelledby="tab-datos" tabindex="0">
+  <section class="card mb-4" aria-labelledby="purchase-data-title">
+    <div class="card-body">
+      <h2 id="purchase-data-title" class="h4 mb-3">Datos de la compra</h2>
+      <dl class="row mb-0">
+        <dt class="col-sm-3">Proveedor</dt>
+        <dd class="col-sm-9">{{ compra.nombre_proveedor }}</dd>
+        <dt class="col-sm-3">Número de factura</dt>
+        <dd class="col-sm-9">{{ compra.numero_factura }}</dd>
+        <dt class="col-sm-3">Registrado por</dt>
+        <dd class="col-sm-9">{{ compra.empleado.nombre_em }}</dd>
+        <dt class="col-sm-3">Total</dt>
+        <dd class="col-sm-9 mb-0">{{ compra.total_compra }}</dd>
+      </dl>
+      {% if compra.observaciones_compra %}
+      <p class="mt-3 mb-0"><span class="text-muted">Observaciones:</span> {{ compra.observaciones_compra }}</p>
+      {% endif %}
+    </div>
+  </section>
+    </div>
+    <div id="panel-productos" class="cam-tab-panel" role="tabpanel" aria-labelledby="tab-productos" tabindex="0">
+  <section class="card" aria-labelledby="purchase-lines-title">
+    <div class="card-body">
+      <h2 id="purchase-lines-title" class="h4 mb-3">Productos comprados</h2>
+      <div class="table-responsive">
+        <table class="table">
+          <caption class="visually-hidden">Productos de la compra</caption>
+          <thead><tr>
+            <th scope="col">Producto</th>
+            <th scope="col">Cantidad</th>
+            <th scope="col">Precio de compra</th>
+            <th scope="col">Subtotal</th>
+          </tr></thead>
+          <tbody>
+            {% for detalle in compra.detalles %}
+            <tr>
+              <td>{{ detalle.producto.nombre_prod }}</td>
+              <td>{{ detalle.cantidad_comprada }}</td>
+              <td>{{ detalle.precio_compra }}</td>
+              <td>{{ detalle.subtotal_compra }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-muted">Sin productos en esta compra.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+    </div>
+  </div>
+{% endblock %}
+{% block scripts %}
+  <script src="{% static 'js/tabs.js' %}" defer></script>
+{% endblock %}

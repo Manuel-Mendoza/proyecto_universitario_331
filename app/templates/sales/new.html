@@ -1,0 +1,118 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+{% block title %}Nueva venta{% endblock %}
+{% block content %}
+  <p class="text-primary fw-semibold mb-2">VENTAS</p>
+  <h1 class="h2">Nueva venta</h1>
+  <p class="text-muted mb-4">Registra la venta de productos y el pago de la consulta, si corresponde.</p>
+  <form id="new-sale-form" method="post" onsubmit="return false;">
+    <div class="cam-tabs" data-tabs>
+      <ul class="nav nav-tabs mb-4" role="tablist" aria-label="Secciones de la venta">
+        <li class="nav-item" role="presentation"><button class="nav-link active" id="tab-datos" type="button" role="tab" aria-selected="true" aria-controls="panel-datos" data-tab="datos">Datos</button></li>
+        <li class="nav-item" role="presentation"><button class="nav-link" id="tab-productos" type="button" role="tab" aria-selected="false" aria-controls="panel-productos" data-tab="productos">Producto y pagos</button></li>
+      </ul>
+      <div id="panel-datos" class="cam-tab-panel" role="tabpanel" aria-labelledby="tab-datos" tabindex="0">
+    <section class="card mb-4" aria-labelledby="new-sale-title">
+      <div class="card-body">
+        <h2 id="new-sale-title" class="h4 mb-3">Datos de la venta</h2>
+        <div class="row g-4">
+          <div class="col-md-6">
+            <label for="venta_cliente" class="form-label">Cédula del cliente</label>
+            <input id="venta_cliente" class="form-control" type="search" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="Ingresa la cédula" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="client-suggestions" aria-describedby="client-lookup-status" />
+            <ul id="client-suggestions" class="list-group mt-2" role="listbox" aria-label="Clientes encontrados" hidden></ul>
+            <input id="selected-client" name="cliente" type="hidden" />
+            <p id="client-lookup-status" class="mt-2 mb-0" role="status"></p>
+            <button id="client-register-button" class="btn btn-primary mt-2" type="button" hidden>Registrar cliente</button>
+          </div>
+          <div class="col-md-6">
+            <span id="sale-date-label" class="form-label d-block">Fecha y hora</span>
+            <div class="cam-readonly-field" aria-labelledby="sale-date-label">
+              <time id="fecha_venta" datetime="{{ fecha_venta|date:'c' }}">{{ fecha_venta|date:'d/m/Y H:i' }}</time>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <span id="sale-seller-label" class="form-label d-block">Vendedor</span>
+            <div id="empleado" class="cam-readonly-field{% if not vendedor %} text-muted{% endif %}" aria-labelledby="sale-seller-label">
+              {{ vendedor|default:'Sin sesión iniciada' }}
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label for="metodo_pago" class="form-label">Método de pago</label>
+            <select id="metodo_pago" name="metodo_pago" class="form-select">
+              <option value="">Selecciona un método</option>
+              {% for metodo in metodos_pago %}
+              <option value="{{ metodo }}">{{ metodo }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-12">
+            <label for="observaciones_vent" class="form-label">Observaciones</label>
+            <textarea id="observaciones_vent" name="observaciones_vent" class="form-control" rows="2"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+      </div>
+      <div id="panel-productos" class="cam-tab-panel" role="tabpanel" aria-labelledby="tab-productos" tabindex="0">
+    <section class="card mb-4" aria-labelledby="new-sale-line-title">
+      <div class="card-body">
+        <h2 id="new-sale-line-title" class="h4 mb-3">Producto y pagos</h2>
+        <div class="row g-4">
+          <div class="col-md-6">
+            <label for="producto" class="form-label">Producto</label>
+            <select id="producto" name="producto" class="form-select">
+              <option value="">Selecciona un producto</option>
+              {% for producto in productos %}
+              <option value="{{ producto.id }}">{{ producto.nombre_prod }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label for="cantidad_prod" class="form-label">Cantidad</label>
+            <input id="cantidad_prod" name="cantidad_prod" class="form-control" type="number" min="1" step="1" />
+          </div>
+          <div class="col-md-3">
+            <label for="pago_consulta" class="form-label">Pago de consulta</label>
+            <input id="pago_consulta" name="pago_consulta" class="form-control" type="number" min="0" step="0.01" />
+          </div>
+          <div class="col-md-6">
+            <label for="total" class="form-label">Total</label>
+            <input id="total" name="total" class="form-control" type="number" min="0" step="0.01" />
+          </div>
+        </div>
+      </div>
+    </section>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-3">
+      <button class="btn btn-primary" type="button" disabled>Guardar venta</button>
+      <button class="btn btn-outline-primary" type="reset">Limpiar campos</button>
+      <a class="btn btn-light" href="{% url 'venta-list' %}">Volver a ventas</a>
+    </div>
+  </form>
+  <dialog id="sale-client-dialog" class="cam-client-dialog" aria-labelledby="sale-client-title">
+    <form id="sale-client-form" method="dialog" class="card">
+      <div class="card-body">
+        <h2 id="sale-client-title" class="h4 mb-2">Registrar cliente</h2>
+        <p class="text-muted mb-3">El registro se simula para esta venta.</p>
+        <div class="row g-3">
+          <div class="col-12">
+            <label for="idClientes" class="form-label">Cédula</label>
+            <input id="idClientes" name="idClientes" class="form-control" type="text" readonly />
+          </div>
+          {% include 'clients/contact_fields.html' only %}
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <button class="btn btn-primary" type="submit" value="confirmar">Registrar y seleccionar</button>
+          <button class="btn btn-light" type="submit" value="cancelar" formnovalidate>Cancelar</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+  {{ clientes|json_script:'sale-clients' }}
+{% endblock %}
+{% block scripts %}
+  <script src="{% static 'js/sale-client.js' %}" defer></script>
+  <script src="{% static 'js/tabs.js' %}" defer></script>
+{% endblock %}

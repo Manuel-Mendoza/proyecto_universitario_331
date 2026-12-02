@@ -34,7 +34,7 @@ entorno del proceso, no carga automáticamente un archivo `.env`.
 ```text
 app/
 ├── config/          # Configuración, rutas y pruebas de Django
-├── templates/       # Login, dashboard y registro de mascota
+├── templates/       # Login, dashboard y módulo de animales
 ├── static/          # CSS y futuros archivos JavaScript e imágenes
 ├── manage.py
 ├── pyproject.toml
@@ -48,13 +48,13 @@ Sus recursos compilados se
 encuentran en `app/static/staradmin/`, con las fuentes e imágenes utilizadas
 por sus estilos. No se requiere instalar dependencias de JavaScript ni compilar.
 El dashboard se ha simplificado sin gráficos ni estadísticas ficticias.
-Incluye un resumen de mascotas, ventas del día, stock bajo y medicamentos
-próximos a vencer; alertas de inventario; una tabla vacía de últimas mascotas
+Incluye un resumen de animales, ventas del día, stock bajo y medicamentos
+próximos a vencer; alertas de inventario; una tabla vacía de últimos animales
 y un acceso al formulario de registro. Los indicadores sin información se
 representan con «—» y las tablas muestran un estado vacío, sin cifras ficticias.
 Los vencimientos se plantean por lote. No se manejan citas ni agenda y no
 se agregan vistas de ventas o inventario en esta etapa.
-Comparte la navegación con el registro de mascotas mediante `app/templates/layouts/app.html`.
+Comparte la navegación con el módulo de animales mediante `app/templates/layouts/app.html`.
 La identidad visual de **Inversiones Mundo Agropecuario CAM** se aplica al
 dashboard, al login y al registro mediante `app/static/css/branding.css`, cargado después
 de los estilos de Star Admin sin modificar los archivos del proveedor. La
@@ -79,7 +79,9 @@ sesiones y el botón de ingreso está deshabilitado. El dashboard sigue siendo
 público en `/`. No se incluyen registro de usuarios, recuperación de contraseña, acceso con
 redes sociales ni las demás páginas de ejemplo del template.
 
-La tercera vista es `/mascotas/registrar/` (`app/templates/pets/register.html`).
+La tercera vista es `/animales/registrar/` (`app/templates/animals/register.html`).
+Las vistas de lista (`/animales/`) y detalle (`/animales/<id>/`) usan
+`app/templates/animals/list.html` y `app/templates/animals/detail.html`.
 Incluye los campos editables de Animal: cliente,
 especie, raza, nombre, fecha de nacimiento, sexo, peso inicial en kg, color y
 observaciones. Especie y raza contienen opciones ilustrativas; el selector de
@@ -103,7 +105,10 @@ app/templates/
 │   └── stat_card.html        # Tarjeta de indicador
 ├── accounts/login.html
 ├── dashboard/home.html
-└── pets/register.html
+└── animals/
+    ├── list.html
+    ├── detail.html
+    └── register.html
 ```
 
 Las páginas heredan un layout con `{% extends %}` y definen su título y
@@ -111,7 +116,7 @@ contenido con bloques. Los fragmentos se insertan con `{% include %}` y `only`
 para recibir únicamente sus parámetros explícitos. Por ejemplo:
 
 ```django
-{% include 'components/stat_card.html' with title='Mascotas registradas' value='—' value_label='Sin información' only %}
+{% include 'components/stat_card.html' with title='Animales registrados' value='—' value_label='Sin información' only %}
 ```
 
 `stat_card.html` recibe `title`, `value` y una etiqueta accesible opcional

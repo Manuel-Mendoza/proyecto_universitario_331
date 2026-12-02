@@ -1,0 +1,66 @@
+{% extends 'layouts/app.html' %}
+{% block title %}Registrar aplicación{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <p class="text-primary fw-semibold mb-2">PROTOCOLOS SANITARIOS</p>
+      <h1 class="h2">Registrar aplicación</h1>
+      <p class="text-muted mb-0">{{ dosis.nombre_pro }} · dosis {{ dosis.numero_dosis }}</p>
+    </div>
+    <a class="btn btn-light" href="{% url 'protocolo-list' %}">Volver a protocolos</a>
+  </div>
+
+  <section class="card mb-4" aria-labelledby="dose-data-title">
+    <div class="card-body">
+      <h2 id="dose-data-title" class="h4 mb-3">Dosis programada</h2>
+      <dl class="row mb-0">
+        <dt class="col-sm-3">Animal</dt>
+        <dd class="col-sm-9"><a href="{% url 'animal-detail' dosis.animal.id %}">{{ dosis.animal.nombre_a|default:"Sin nombre" }}</a> · {{ dosis.animal.nombre_especie }}</dd>
+        <dt class="col-sm-3">Protocolo</dt>
+        <dd class="col-sm-9">{{ dosis.nombre_pro }}</dd>
+        <dt class="col-sm-3">Descripción</dt>
+        <dd class="col-sm-9">{{ dosis.descripcion_pro }}</dd>
+        <dt class="col-sm-3">Edad inicial de referencia</dt>
+        <dd class="col-sm-9">{{ dosis.edad_inicial_refe }}</dd>
+        <dt class="col-sm-3">Dosis</dt>
+        <dd class="col-sm-9">{{ dosis.numero_dosis }}</dd>
+        <dt class="col-sm-3">Edad recomendada</dt>
+        <dd class="col-sm-9">{{ dosis.edad_recomendada }}</dd>
+        <dt class="col-sm-3">Intervalo entre dosis</dt>
+        <dd class="col-sm-9">{{ dosis.intervalo_dosis }}</dd>
+        <dt class="col-sm-3">Fecha programada</dt>
+        <dd class="col-sm-9">{{ dosis.fecha_programada|date:"d/m/Y" }}</dd>
+        <dt class="col-sm-3">Estado</dt>
+        <dd class="col-sm-9 mb-0">{{ dosis.estado_dosis }}</dd>
+      </dl>
+    </div>
+  </section>
+
+  <form method="post" onsubmit="return false;">
+    <section class="card mb-4" aria-labelledby="application-title">
+      <div class="card-body">
+        <h2 id="application-title" class="h4 mb-3">Datos de la aplicación</h2>
+        <div class="row g-4">
+          <div class="col-md-4">
+            <label for="fecha_aplicacion" class="form-label">Fecha de aplicación</label>
+            <input id="fecha_aplicacion" name="fecha_aplicacion" class="form-control" type="date" />
+          </div>
+          <div class="col-md-4">
+            <label for="edad_aplicacion" class="form-label">Edad al aplicar</label>
+            <input id="edad_aplicacion" name="edad_aplicacion" class="form-control" type="text" />
+          </div>
+          <div class="col-12">
+            <label for="observaciones_prot" class="form-label">Observaciones</label>
+            <textarea id="observaciones_prot" name="observaciones_prot" class="form-control" rows="3"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="d-flex flex-wrap gap-3">
+      <button class="btn btn-primary" type="button" disabled>Registrar aplicación</button>
+      <button class="btn btn-outline-primary" type="reset">Limpiar campos</button>
+      <a class="btn btn-light" href="{% url 'protocolo-list' %}">Volver a protocolos</a>
+    </div>
+  </form>
+{% endblock %}

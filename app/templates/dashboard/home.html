@@ -1,17 +1,18 @@
 {% extends 'layouts/app.html' %}
+{% load static %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
 
   <div class="mb-4">
     <p class="text-primary fw-semibold mb-2">INICIO</p>
     <h1 class="h2">Dashboard</h1>
-    <p class="text-muted">Resumen de mascotas, ventas e inventario de Mundo Agropecuario CAM.</p>
+    <p class="text-muted">Resumen de animales, ventas e inventario de Mundo Agropecuario CAM.</p>
   </div>
   <section aria-labelledby="summary-title" class="mb-4">
     <h2 id="summary-title" class="h4 mb-3">Resumen general</h2>
     <div class="row g-3">
       <div class="col-sm-6 col-xl-3">
-        {% include 'components/stat_card.html' with title='Mascotas registradas' value='—' value_label='Sin información' only %}
+        {% include 'components/stat_card.html' with title='Animales registrados' value='—' value_label='Sin información' only %}
       </div>
       <div class="col-sm-6 col-xl-3">
         {% include 'components/stat_card.html' with title='Ventas del día' value='—' value_label='Sin información' only %}
@@ -22,6 +23,30 @@
       <div class="col-sm-6 col-xl-3">
         {% include 'components/stat_card.html' with title='Medicamentos próximos a vencer' value='—' value_label='Sin información' only %}
       </div>
+    </div>
+  </section>
+  <section class="card mb-4" aria-labelledby="diseases-title">
+    <div class="card-body">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <h2 id="diseases-title" class="h4 mb-0">Enfermedades más atendidas</h2>
+        <div class="d-flex align-items-center gap-2">
+          <label for="diseases-period" class="form-label mb-0">Período</label>
+          <select id="diseases-period" class="form-select w-auto">
+            <option value="mes">Último mes</option>
+            <option value="semestre">Últimos 6 meses</option>
+            <option value="anio">Último año</option>
+          </select>
+        </div>
+      </div>
+      <div class="cam-chart">
+        <canvas id="top-diseases-chart" role="img" aria-label="Gráfico de barras con las enfermedades más atendidas en el período seleccionado"></canvas>
+      </div>
+      <p id="top-diseases-empty" class="text-muted mb-0" hidden>Sin información disponible.</p>
+      <table class="visually-hidden">
+        <caption>Enfermedades más atendidas en el período seleccionado</caption>
+        <thead><tr><th scope="col">Enfermedad</th><th scope="col">Consultas</th></tr></thead>
+        <tbody id="top-diseases-body"></tbody>
+      </table>
     </div>
   </section>
   <section class="card mb-4" aria-labelledby="inventory-title">
@@ -35,29 +60,8 @@
       </ul>
     </div>
   </section>
-  <section class="card mb-4" aria-labelledby="recent-pets-title">
-    <div class="card-body">
-      <h2 id="recent-pets-title" class="h4">Últimas mascotas registradas</h2>
-      <div class="table-responsive">
-        <table class="table">
-          <caption class="visually-hidden">Mascotas registradas recientemente</caption>
-          <thead><tr>
-            <th scope="col">Nombre</th>
-            <th scope="col">Especie</th>
-            <th scope="col">Raza</th>
-            <th scope="col">Sexo</th>
-            <th scope="col">Propietario</th>
-            <th scope="col">Fecha de registro</th>
-          </tr></thead>
-          <tbody><tr><td colspan="6" class="cam-empty-state">Sin información disponible.</td></tr></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-  <section class="card" aria-labelledby="quick-access-title">
-    <div class="card-body">
-      <h2 id="quick-access-title" class="h4">Acceso rápido</h2>
-      <a class="btn btn-primary" href="{% url 'pet-register' %}">Registrar mascota</a>
-    </div>
-  </section>
+{% endblock %}
+{% block scripts %}
+  <script src="{% static 'staradmin/vendors/chart.js/chart.umd.js' %}"></script>
+  <script src="{% static 'js/top-diseases-chart.js' %}"></script>
 {% endblock %}

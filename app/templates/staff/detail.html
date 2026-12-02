@@ -1,0 +1,128 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+{% block title %}{{ empleado.nombre_em }}{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <p class="text-primary fw-semibold mb-2">PERSONAL</p>
+      <h1 class="h2">{{ empleado.nombre_em }}</h1>
+      <p class="text-muted mb-0">{{ empleado.tipo_em }}</p>
+    </div>
+    <a class="btn btn-light" href="{% url 'personal-list' %}">Volver a personal</a>
+  </div>
+
+  <div class="cam-tabs" data-tabs>
+    <ul class="nav nav-tabs mb-4" role="tablist" aria-label="Secciones del empleado">
+      <li class="nav-item" role="presentation"><button class="nav-link active" id="tab-datos" type="button" role="tab" aria-selected="true" aria-controls="panel-datos" data-tab="datos">Datos</button></li>
+      <li class="nav-item" role="presentation"><button class="nav-link" id="tab-consultas" type="button" role="tab" aria-selected="false" aria-controls="panel-consultas" data-tab="consultas">Consultas</button></li>
+      <li class="nav-item" role="presentation"><button class="nav-link" id="tab-ventas" type="button" role="tab" aria-selected="false" aria-controls="panel-ventas" data-tab="ventas">Ventas</button></li>
+      <li class="nav-item" role="presentation"><button class="nav-link" id="tab-compras" type="button" role="tab" aria-selected="false" aria-controls="panel-compras" data-tab="compras">Compras</button></li>
+    </ul>
+    <div id="panel-datos" class="cam-tab-panel" role="tabpanel" aria-labelledby="tab-datos" tabindex="0">
+  <section class="card mb-4" aria-labelledby="staff-data-title">
+    <div class="card-body">
+      <h2 id="staff-data-title" class="h4 mb-3">Datos del empleado</h2>
+      <dl class="row mb-0">
+        <dt class="col-sm-3">Tipo</dt>
+        <dd class="col-sm-9">{{ empleado.tipo_em }}</dd>
+        <dt class="col-sm-3">Teléfono</dt>
+        <dd class="col-sm-9 mb-0">{{ empleado.telefono_em }}</dd>
+      </dl>
+    </div>
+  </section>
+    </div>
+    <div id="panel-consultas" class="cam-tab-panel" role="tabpanel" aria-labelledby="tab-consultas" tabindex="0">
+  <section class="card mb-4" aria-labelledby="staff-consultations-title">
+    <div class="card-body">
+      <h2 id="staff-consultations-title" class="h4 mb-3">Consultas atendidas</h2>
+      {% if empleado.consultas %}
+      <div class="table-responsive">
+        <table class="table">
+          <caption class="visually-hidden">Consultas atendidas por {{ empleado.nombre_em }}</caption>
+          <thead><tr>
+            <th scope="col">Fecha</th>
+            <th scope="col">Animal</th>
+            <th scope="col">Motivo</th>
+          </tr></thead>
+          <tbody>
+            {% for consulta in empleado.consultas %}
+            <tr>
+              <th scope="row"><a href="{% url 'consulta-detail' consulta.id %}">{{ consulta.fecha_hora|date:"d/m/Y H:i" }}</a></th>
+              <td><a href="{% url 'animal-detail' consulta.animal.id %}">{{ consulta.animal.nombre_a|default:"Sin nombre" }}</a></td>
+              <td>{{ consulta.motivo }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-muted mb-0">Sin consultas atendidas.</p>
+      {% endif %}
+    </div>
+  </section>
+    </div>
+    <div id="panel-ventas" class="cam-tab-panel" role="tabpanel" aria-labelledby="tab-ventas" tabindex="0">
+  <section class="card mb-4" aria-labelledby="staff-sales-title">
+    <div class="card-body">
+      <h2 id="staff-sales-title" class="h4 mb-3">Ventas registradas</h2>
+      {% if empleado.ventas %}
+      <div class="table-responsive">
+        <table class="table">
+          <caption class="visually-hidden">Ventas registradas por {{ empleado.nombre_em }}</caption>
+          <thead><tr>
+            <th scope="col">Fecha</th>
+            <th scope="col">Cliente</th>
+            <th scope="col">Total</th>
+          </tr></thead>
+          <tbody>
+            {% for venta in empleado.ventas %}
+            <tr>
+              <th scope="row"><a href="{% url 'venta-detail' venta.id %}">{{ venta.fecha_venta|date:"d/m/Y H:i" }}</a></th>
+              <td>{{ venta.cliente.nombres_c }} {{ venta.cliente.apellidos_c }}</td>
+              <td>{{ venta.total }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-muted mb-0">Sin ventas registradas.</p>
+      {% endif %}
+    </div>
+  </section>
+    </div>
+    <div id="panel-compras" class="cam-tab-panel" role="tabpanel" aria-labelledby="tab-compras" tabindex="0">
+  <section class="card" aria-labelledby="staff-purchases-title">
+    <div class="card-body">
+      <h2 id="staff-purchases-title" class="h4 mb-3">Compras registradas</h2>
+      {% if empleado.compras %}
+      <div class="table-responsive">
+        <table class="table">
+          <caption class="visually-hidden">Compras registradas por {{ empleado.nombre_em }}</caption>
+          <thead><tr>
+            <th scope="col">Fecha</th>
+            <th scope="col">Proveedor</th>
+            <th scope="col">Total</th>
+          </tr></thead>
+          <tbody>
+            {% for compra in empleado.compras %}
+            <tr>
+              <th scope="row"><a href="{% url 'compra-detail' compra.id %}">{{ compra.fecha_compra|date:"d/m/Y H:i" }}</a></th>
+              <td>{{ compra.nombre_proveedor }}</td>
+              <td>{{ compra.total_compra }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-muted mb-0">Sin compras registradas.</p>
+      {% endif %}
+    </div>
+  </section>
+    </div>
+  </div>
+{% endblock %}
+{% block scripts %}
+  <script src="{% static 'js/tabs.js' %}" defer></script>
+{% endblock %}

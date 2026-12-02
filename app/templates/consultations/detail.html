@@ -1,0 +1,128 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+{% block title %}Consulta {{ consulta.fecha_hora|date:"d/m/Y" }}{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <p class="text-primary fw-semibold mb-2">CONSULTAS</p>
+      <h1 class="h2">Consulta del {{ consulta.fecha_hora|date:"d/m/Y H:i" }}</h1>
+      <p class="text-muted mb-0">
+        <a href="{% url 'animal-detail' consulta.animal.id %}">{{ consulta.animal.nombre_a|default:"Sin nombre" }}</a>
+        · {{ consulta.animal.nombre_especie }} · {{ consulta.animal.nombre_r }}
+      </p>
+    </div>
+    <a class="btn btn-light" href="{% url 'consulta-list' %}">Volver a consultas</a>
+  </div>
+
+  <div class="cam-tabs" data-tabs>
+    <ul class="nav nav-tabs mb-4" role="tablist" aria-label="Secciones de la consulta">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="tab-datos" type="button" role="tab" aria-selected="true" aria-controls="panel-datos" data-tab="datos">Datos</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-diagnostico" type="button" role="tab" aria-selected="false" aria-controls="panel-diagnostico" data-tab="diagnostico">Diagnóstico</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-receta" type="button" role="tab" aria-selected="false" aria-controls="panel-receta" data-tab="receta">Receta</button>
+      </li>
+    </ul>
+
+    <div id="panel-datos" class="cam-tab-panel" role="tabpanel" aria-labelledby="tab-datos" tabindex="0">
+      <section class="card" aria-labelledby="consultation-data-title">
+        <div class="card-body">
+          <h2 id="consultation-data-title" class="h4 mb-3">Datos de la consulta</h2>
+          <dl class="row mb-0">
+            <dt class="col-sm-3">Fecha y hora</dt>
+            <dd class="col-sm-9">{{ consulta.fecha_hora|date:"d/m/Y H:i" }}</dd>
+            <dt class="col-sm-3">Motivo</dt>
+            <dd class="col-sm-9">{{ consulta.motivo }}</dd>
+            <dt class="col-sm-3">Peso actual</dt>
+            <dd class="col-sm-9">{{ consulta.peso_actual }} kg</dd>
+            <dt class="col-sm-3">Veterinario</dt>
+            <dd class="col-sm-9 mb-0">{{ consulta.veterinario }}</dd>
+          </dl>
+        </div>
+      </section>
+    </div>
+
+    <div id="panel-diagnostico" class="cam-tab-panel" role="tabpanel" aria-labelledby="tab-diagnostico" tabindex="0">
+      <section class="card mb-4" aria-labelledby="consultation-diagnosis-title">
+        <div class="card-body">
+          <h2 id="consultation-diagnosis-title" class="h4 mb-3">Diagnóstico</h2>
+          <dl class="row mb-0">
+            <dt class="col-sm-3">Síntomas</dt>
+            <dd class="col-sm-9">{{ consulta.sintomas }}</dd>
+            <dt class="col-sm-3">Diagnóstico</dt>
+            <dd class="col-sm-9">{{ consulta.diagnostico }}</dd>
+            <dt class="col-sm-3">Observaciones</dt>
+            <dd class="col-sm-9 mb-0">{% if consulta.observaciones_hm %}{{ consulta.observaciones_hm }}{% else %}<span class="text-muted">Sin observaciones.</span>{% endif %}</dd>
+          </dl>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="consultation-diseases-title">
+        <div class="card-body">
+          <h2 id="consultation-diseases-title" class="h4 mb-3">Enfermedades</h2>
+          {% if consulta.enfermedades %}
+          <ul class="list-unstyled mb-0">
+            {% for enfermedad in consulta.enfermedades %}
+            <li class="mb-3">
+              <strong>{{ enfermedad.nombre_enfer }}</strong>
+              {% if enfermedad.descripcion_enfer %}<p class="mb-0 text-muted">{{ enfermedad.descripcion_enfer }}</p>{% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="text-muted mb-0">Sin enfermedades registradas.</p>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+
+    <div id="panel-receta" class="cam-tab-panel" role="tabpanel" aria-labelledby="tab-receta" tabindex="0">
+      <section class="card" aria-labelledby="consultation-prescription-title">
+        <div class="card-body">
+          <h2 id="consultation-prescription-title" class="h4 mb-3">Receta</h2>
+          {% if consulta.receta %}
+          <dl class="row mb-4">
+            <dt class="col-sm-3">Fecha de emisión</dt>
+            <dd class="col-sm-9">{{ consulta.receta.fecha_emision|date:"d/m/Y" }}</dd>
+            <dt class="col-sm-3">Indicaciones</dt>
+            <dd class="col-sm-9">{{ consulta.receta.indicaciones_rece }}</dd>
+            <dt class="col-sm-3">Observaciones</dt>
+            <dd class="col-sm-9 mb-0">{% if consulta.receta.observaciones_rece %}{{ consulta.receta.observaciones_rece }}{% else %}<span class="text-muted">Sin observaciones.</span>{% endif %}</dd>
+          </dl>
+          <div class="table-responsive">
+            <table class="table">
+              <caption class="visually-hidden">Medicamentos de la receta</caption>
+              <thead><tr>
+                <th scope="col">Medicamento</th>
+                <th scope="col">Dosis calculada</th>
+                <th scope="col">Frecuencia</th>
+                <th scope="col">Duración (días)</th>
+                <th scope="col">Instrucciones</th>
+              </tr></thead>
+              <tbody>
+                {% for detalle in consulta.receta.detalles %}
+                <tr>
+                  <td>{{ detalle.medicamento.principio_activo }} ({{ detalle.medicamento.tipo_medicamento }}) · {{ detalle.medicamento.presentacion }}</td>
+                  <td>{{ detalle.dosis_calculada_re }}</td>
+                  <td>{{ detalle.frecuencias_horas_re }}</td>
+                  <td>{{ detalle.duracion_dias_re }}</td>
+                  <td>{{ detalle.instrucciones_re }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <p class="text-muted mb-0">Sin receta para esta consulta.</p>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+  </div>
+{% endblock %}
+{% block scripts %}
+  <script src="{% static 'js/tabs.js' %}" defer></script>
+{% endblock %}

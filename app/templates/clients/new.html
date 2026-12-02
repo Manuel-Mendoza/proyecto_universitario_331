@@ -1,0 +1,27 @@
+{% extends 'layouts/app.html' %}
+{% block title %}Nuevo cliente{% endblock %}
+{% block content %}
+  <p class="text-primary fw-semibold mb-2">CLIENTES</p>
+  <h1 class="h2">Nuevo cliente</h1>
+  <p class="text-muted mb-4">Completa los datos de contacto del propietario.</p>
+  <form method="post" onsubmit="return false;">
+    <section class="card mb-4" aria-labelledby="new-client-title">
+      <div class="card-body">
+        <h2 id="new-client-title" class="h4 mb-3">Datos del cliente</h2>
+        <div class="row g-4">
+          <div class="col-md-6">
+            <label for="idClientes" class="form-label">Cédula</label>
+            <input id="idClientes" name="idClientes" class="form-control" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="10" required />
+          </div>
+          {% include 'clients/contact_fields.html' only %}
+        </div>
+      </div>
+    </section>
+
+    <div class="d-flex flex-wrap gap-3">
+      <button class="btn btn-primary" type="button" disabled>Guardar cliente</button>
+      <button class="btn btn-outline-primary" type="reset">Limpiar campos</button>
+      <a class="btn btn-light" href="{% url 'cliente-list' %}">Volver a clientes</a>
+    </div>
+  </form>
+{% endblock %}

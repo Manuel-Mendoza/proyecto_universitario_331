@@ -5,7 +5,16 @@
   <p class="text-muted small px-3">MENÚ PRINCIPAL</p>
   <nav aria-label="Navegación principal" class="cam-nav">
     <a href="{% url 'home' %}" {% if active_page == 'home' %}aria-current="page"{% endif %}>Dashboard</a>
-    <a href="{% url 'pet-register' %}" {% if active_page == 'pet-register' %}aria-current="page"{% endif %}>Registrar mascota</a>
-    <a href="{% url 'login' %}">Iniciar sesión</a>
+    <a href="{% url 'animal-list' %}" {% if active_page == 'animal-list' or active_page == 'animal-detail' or active_page == 'animal-register' %}aria-current="page"{% endif %}>Animales</a>
+    <a href="{% url 'consulta-list' %}" {% if active_page == 'consulta-list' or active_page == 'consulta-detail' or active_page == 'consulta-new' %}aria-current="page"{% endif %}>Consultas</a>
+    <a href="{% url 'protocolo-list' %}" {% if active_page == 'protocolo-list' or active_page == 'protocolo-aplicar' %}aria-current="page"{% endif %}>Protocolos</a>
+    <a href="{% url 'venta-list' %}" {% if active_page == 'venta-list' or active_page == 'venta-detail' or active_page == 'venta-new' %}aria-current="page"{% endif %}>Ventas</a>
+    <a href="{% url 'inventario-list' %}" {% if active_page == 'inventario-list' or active_page == 'compra-list' or active_page == 'compra-detail' or active_page == 'compra-new' %}aria-current="page"{% endif %}>Inventario</a>
+    <a href="{% url 'cliente-list' %}" {% if active_page == 'cliente-list' or active_page == 'cliente-detail' or active_page == 'cliente-new' %}aria-current="page"{% endif %}>Clientes</a>
+    <a href="{% url 'personal-list' %}" {% if active_page == 'personal-list' or active_page == 'personal-detail' %}aria-current="page"{% endif %}>Personal</a>
+    <form method="post" action="{% url 'logout' %}" class="cam-nav-form">
+      {% csrf_token %}
+      <button type="submit" class="cam-nav-logout">Cerrar sesión</button>
+    </form>
   </nav>
 </aside>

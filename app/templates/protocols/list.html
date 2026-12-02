@@ -1,0 +1,74 @@
+{% extends 'layouts/app.html' %}
+{% block title %}Protocolos sanitarios{% endblock %}
+{% block content %}
+  <div class="mb-4">
+    <p class="text-primary fw-semibold mb-2">PROTOCOLOS SANITARIOS</p>
+    <h1 class="h2">Protocolos sanitarios</h1>
+    <p class="text-muted mb-0">Dosis de vacunación y desparasitación de los animales registrados.</p>
+  </div>
+
+  <section class="card mb-4" aria-labelledby="protocol-filter-title">
+    <div class="card-body">
+      <h2 id="protocol-filter-title" class="visually-hidden">Filtrar dosis</h2>
+      <form method="get" class="d-flex flex-wrap align-items-end gap-3">
+        <div>
+          <label for="estado" class="form-label mb-1">Estado</label>
+          <select id="estado" name="estado" class="form-select w-auto">
+            <option value="">Todos los estados</option>
+            {% for opcion in estados %}
+            <option value="{{ opcion }}"{% if estado == opcion %} selected{% endif %}>{{ opcion }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button class="btn btn-outline-primary" type="submit">Filtrar</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="protocol-list-title">
+    <div class="card-body">
+      <h2 id="protocol-list-title" class="visually-hidden">Lista de dosis</h2>
+      <div class="table-responsive">
+        <table class="table">
+          <caption class="visually-hidden">Dosis del protocolo sanitario</caption>
+          <thead><tr>
+            <th scope="col">Fecha programada</th>
+            <th scope="col">Animal</th>
+            <th scope="col">Protocolo</th>
+            <th scope="col">Dosis</th>
+            <th scope="col">Edad recomendada</th>
+            <th scope="col">Estado</th>
+            <th scope="col"><span class="visually-hidden">Acciones</span></th>
+          </tr></thead>
+          <tbody>
+            {% for dosis in filas %}
+            <tr>
+              <th scope="row">{{ dosis.fecha_programada|date:"d/m/Y" }}</th>
+              <td><a href="{% url 'animal-detail' dosis.animal.id %}">{{ dosis.animal.nombre_a|default:"Sin nombre" }}</a></td>
+              <td>{{ dosis.nombre_pro }}</td>
+              <td>{{ dosis.numero_dosis }}</td>
+              <td>{{ dosis.edad_recomendada }}</td>
+              <td>
+                {% if dosis.estado_dosis == 'Aplicada' %}
+                <span class="badge bg-success">{{ dosis.estado_dosis }}</span>
+                {% elif dosis.estado_dosis == 'Pendiente' %}
+                <span class="badge bg-warning text-dark">{{ dosis.estado_dosis }}</span>
+                {% else %}
+                <span class="badge bg-danger">{{ dosis.estado_dosis }}</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if dosis.estado_dosis != 'Aplicada' %}
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'protocolo-aplicar' dosis.id %}">Registrar aplicación</a>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="text-muted">Sin dosis para el estado seleccionado.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'layouts/app.html' %}
+{% block title %}Compras{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <p class="text-primary fw-semibold mb-2">INVENTARIO</p>
+      <h1 class="h2">Compras</h1>
+      <p class="text-muted mb-0">Compras de productos a proveedores.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-primary" href="{% url 'compra-new' %}">Nueva compra</a>
+      <a class="btn btn-light" href="{% url 'inventario-list' %}">Volver a inventario</a>
+    </div>
+  </div>
+  <section class="card" aria-labelledby="purchases-list-title">
+    <div class="card-body">
+      <h2 id="purchases-list-title" class="visually-hidden">Lista de compras</h2>
+      <div class="table-responsive">
+        <table class="table">
+          <caption class="visually-hidden">Compras registradas</caption>
+          <thead><tr>
+            <th scope="col">Fecha</th>
+            <th scope="col">Proveedor</th>
+            <th scope="col">Número de factura</th>
+            <th scope="col">Total</th>
+            <th scope="col">Registrado por</th>
+          </tr></thead>
+          <tbody>
+            {% for compra in compras %}
+            <tr>
+              <th scope="row"><a href="{% url 'compra-detail' compra.id %}">{{ compra.fecha_compra|date:"d/m/Y H:i" }}</a></th>
+              <td>{{ compra.nombre_proveedor }}</td>
+              <td>{{ compra.numero_factura }}</td>
+              <td>{{ compra.total_compra }}</td>
+              <td>{{ compra.empleado.nombre_em }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-muted">Sin compras registradas.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+{% endblock %}

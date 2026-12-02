@@ -1,0 +1,75 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+{% block title %}Venta {{ venta.fecha_venta|date:"d/m/Y" }}{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <p class="text-primary fw-semibold mb-2">VENTAS</p>
+      <h1 class="h2">Venta del {{ venta.fecha_venta|date:"d/m/Y H:i" }}</h1>
+      <p class="text-muted mb-0">{{ venta.cliente.nombres_c }} {{ venta.cliente.apellidos_c }}</p>
+    </div>
+    <a class="btn btn-light" href="{% url 'venta-list' %}">Volver a ventas</a>
+  </div>
+
+  <div class="cam-tabs" data-tabs>
+    <ul class="nav nav-tabs mb-4" role="tablist" aria-label="Secciones de la venta">
+      <li class="nav-item" role="presentation"><button class="nav-link active" id="tab-datos" type="button" role="tab" aria-selected="true" aria-controls="panel-datos" data-tab="datos">Datos</button></li>
+      <li class="nav-item" role="presentation"><button class="nav-link" id="tab-productos" type="button" role="tab" aria-selected="false" aria-controls="panel-productos" data-tab="productos">Productos</button></li>
+    </ul>
+    <div id="panel-datos" class="cam-tab-panel" role="tabpanel" aria-labelledby="tab-datos" tabindex="0">
+  <section class="card mb-4" aria-labelledby="sale-data-title">
+    <div class="card-body">
+      <h2 id="sale-data-title" class="h4 mb-3">Datos de la venta</h2>
+      <dl class="row mb-0">
+        <dt class="col-sm-3">Cliente</dt>
+        <dd class="col-sm-9">{{ venta.cliente.nombres_c }} {{ venta.cliente.apellidos_c }}</dd>
+        <dt class="col-sm-3">Vendedor</dt>
+        <dd class="col-sm-9">{{ venta.empleado.nombre_em }}</dd>
+        <dt class="col-sm-3">Método de pago</dt>
+        <dd class="col-sm-9">{{ venta.metodo_pago }}</dd>
+        <dt class="col-sm-3">Pago de consulta</dt>
+        <dd class="col-sm-9">{{ venta.pago_consulta }}</dd>
+        <dt class="col-sm-3">Total</dt>
+        <dd class="col-sm-9 mb-0">{{ venta.total }}</dd>
+      </dl>
+      {% if venta.observaciones_vent %}
+      <p class="mt-3 mb-0"><span class="text-muted">Observaciones:</span> {{ venta.observaciones_vent }}</p>
+      {% endif %}
+    </div>
+  </section>
+    </div>
+    <div id="panel-productos" class="cam-tab-panel" role="tabpanel" aria-labelledby="tab-productos" tabindex="0">
+  <section class="card" aria-labelledby="sale-lines-title">
+    <div class="card-body">
+      <h2 id="sale-lines-title" class="h4 mb-3">Productos</h2>
+      <div class="table-responsive">
+        <table class="table">
+          <caption class="visually-hidden">Productos de la venta</caption>
+          <thead><tr>
+            <th scope="col">Producto</th>
+            <th scope="col">Tipo</th>
+            <th scope="col">Cantidad</th>
+            <th scope="col">Precio unitario</th>
+          </tr></thead>
+          <tbody>
+            {% for detalle in venta.detalles %}
+            <tr>
+              <td>{{ detalle.producto.nombre_prod }}</td>
+              <td>{{ detalle.producto.tipo_prod }}</td>
+              <td>{{ detalle.cantidad_prod }}</td>
+              <td>{{ detalle.producto.precio_venta }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-muted">Sin productos en esta venta.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+    </div>
+  </div>
+{% endblock %}
+{% block scripts %}
+  <script src="{% static 'js/tabs.js' %}" defer></script>
+{% endblock %}

@@ -1,12 +1,12 @@
 {% extends 'layouts/app.html' %}
-{% block title %}Registrar mascota{% endblock %}
+{% block title %}Registrar animal{% endblock %}
 {% block content %}
-  <p class="text-primary fw-semibold mb-2">MASCOTAS</p>
-  <h1 class="h2">Registrar mascota</h1>
+  <p class="text-primary fw-semibold mb-2">ANIMALES</p>
+  <h1 class="h2">Registrar animal</h1>
   <p class="text-muted mb-4">Completa la información básica del animal.</p>
   <section class="card">
     <div class="card-body">
-      <h2 class="h4 mb-3">Datos de la mascota</h2>
+      <h2 class="h4 mb-3">Datos del animal</h2>
       <form method="post" onsubmit="return false;">
         <div class="row g-4">
          
@@ -17,7 +17,7 @@
             </select>
           </div>
           <div class="col-12">
-            <label for="nombre_a" class="form-label">Nombre de la mascota</label>
+            <label for="nombre_a" class="form-label">Nombre (opcional)</label>
             <input id="nombre_a" name="nombre_a" class="form-control" type="text" placeholder="Ej.: Luna" />
           </div>
           <div class="col-md-6">
@@ -57,15 +57,11 @@
             <label for="color" class="form-label">Color</label>
             <input id="color" name="color" class="form-control" type="text" placeholder="Ej.: Blanco y marrón" />
           </div>
-          <div class="col-12">
-            <label for="observaciones" class="form-label">Observaciones</label>
-            <textarea id="observaciones" name="observaciones" class="form-control" rows="4" placeholder="Características o información adicional de la mascota"></textarea>
-          </div>
         </div>
         <div class="d-flex flex-wrap gap-3 mt-4">
-          <button class="btn btn-primary" type="button" disabled>Guardar mascota</button>
+          <button class="btn btn-primary" type="button" disabled>Guardar animal</button>
           <button class="btn btn-outline-primary" type="reset">Limpiar campos</button>
-          <a class="btn btn-light" href="{% url 'home' %}">Volver al dashboard</a>
+          <a class="btn btn-light" href="{% url 'animal-list' %}">Volver a animales</a>
         </div>
       </form>
     </div>

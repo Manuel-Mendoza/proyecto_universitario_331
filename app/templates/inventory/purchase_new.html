@@ -1,0 +1,80 @@
+{% extends 'layouts/app.html' %}
+{% block title %}Nueva compra{% endblock %}
+{% block content %}
+  <p class="text-primary fw-semibold mb-2">INVENTARIO</p>
+  <h1 class="h2">Nueva compra</h1>
+  <p class="text-muted mb-4">Registra la compra de productos a un proveedor.</p>
+  <form method="post" onsubmit="return false;">
+    <section class="card mb-4" aria-labelledby="new-purchase-title">
+      <div class="card-body">
+        <h2 id="new-purchase-title" class="h4 mb-3">Datos de la compra</h2>
+        <div class="row g-4">
+          <div class="col-md-6">
+            <label for="fecha_compra" class="form-label">Fecha y hora</label>
+            <input id="fecha_compra" name="fecha_compra" class="form-control" type="datetime-local" />
+          </div>
+          <div class="col-md-6">
+            <label for="numero_factura" class="form-label">Número de factura</label>
+            <input id="numero_factura" name="numero_factura" class="form-control" type="text" />
+          </div>
+          <div class="col-md-6">
+            <label for="nombre_proveedor" class="form-label">Proveedor</label>
+            <input id="nombre_proveedor" name="nombre_proveedor" class="form-control" type="text" />
+          </div>
+          <div class="col-md-6">
+            <label for="empleado" class="form-label">Registrado por</label>
+            <select id="empleado" name="empleado" class="form-select">
+              <option value="">Selecciona un empleado</option>
+              {% for empleado in empleados %}
+              <option value="{{ empleado.id }}">{{ empleado.nombre_em }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-12">
+            <label for="observaciones_compra" class="form-label">Observaciones</label>
+            <textarea id="observaciones_compra" name="observaciones_compra" class="form-control" rows="2"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card mb-4" aria-labelledby="new-purchase-line-title">
+      <div class="card-body">
+        <h2 id="new-purchase-line-title" class="h4 mb-3">Producto y totales</h2>
+        <div class="row g-4">
+          <div class="col-md-6">
+            <label for="producto" class="form-label">Producto</label>
+            <select id="producto" name="producto" class="form-select">
+              <option value="">Selecciona un producto</option>
+              {% for producto in productos %}
+              <option value="{{ producto.id }}">{{ producto.nombre_prod }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label for="cantidad_comprada" class="form-label">Cantidad comprada</label>
+            <input id="cantidad_comprada" name="cantidad_comprada" class="form-control" type="number" min="1" step="1" />
+          </div>
+          <div class="col-md-4">
+            <label for="precio_compra" class="form-label">Precio de compra</label>
+            <input id="precio_compra" name="precio_compra" class="form-control" type="number" min="0" step="0.01" />
+          </div>
+          <div class="col-md-4">
+            <label for="subtotal_compra" class="form-label">Subtotal</label>
+            <input id="subtotal_compra" name="subtotal_compra" class="form-control" type="number" min="0" step="0.01" />
+          </div>
+          <div class="col-md-4">
+            <label for="total_compra" class="form-label">Total de la compra</label>
+            <input id="total_compra" name="total_compra" class="form-control" type="number" min="0" step="0.01" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="d-flex flex-wrap gap-3">
+      <button class="btn btn-primary" type="button" disabled>Guardar compra</button>
+      <button class="btn btn-outline-primary" type="reset">Limpiar campos</button>
+      <a class="btn btn-light" href="{% url 'compra-list' %}">Volver a compras</a>
+    </div>
+  </form>
+{% endblock %}

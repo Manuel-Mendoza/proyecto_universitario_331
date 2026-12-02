@@ -1,0 +1,54 @@
+{% extends 'layouts/app.html' %}
+{% block title %}Inventario{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <p class="text-primary fw-semibold mb-2">INVENTARIO</p>
+      <h1 class="h2">Inventario</h1>
+      <p class="text-muted mb-0">Productos registrados, con su rango de stock y fechas de vencimiento.</p>
+    </div>
+    <a class="btn btn-outline-primary" href="{% url 'compra-list' %}">Ver compras</a>
+  </div>
+  <section class="card" aria-labelledby="inventory-products-title">
+    <div class="card-body">
+      <h2 id="inventory-products-title" class="visually-hidden">Lista de productos</h2>
+      <div class="table-responsive">
+        <table class="table">
+          <caption class="visually-hidden">Productos del inventario</caption>
+          <thead><tr>
+            <th scope="col">Producto</th>
+            <th scope="col">Tipo</th>
+            <th scope="col">Precio de venta</th>
+            <th scope="col">Stock mínimo</th>
+            <th scope="col">Stock máximo</th>
+            <th scope="col">Fecha de elaboración</th>
+            <th scope="col">Fecha de vencimiento</th>
+          </tr></thead>
+          <tbody>
+            {% for producto in productos %}
+            <tr>
+              <th scope="row">
+                {{ producto.nombre_prod }}
+                <span class="d-block text-muted small">{{ producto.descripcion_prod }}</span>
+              </th>
+              <td>{{ producto.tipo_prod }}</td>
+              <td>{{ producto.precio_venta }}</td>
+              <td>{{ producto.stock_minimo }}</td>
+              <td>{{ producto.stock_maximo }}</td>
+              <td>{{ producto.fecha_elab|date:"d/m/Y" }}</td>
+              <td>
+                {{ producto.fecha_venc|date:"d/m/Y" }}
+                {% if producto.vencido %}
+                <span class="badge bg-danger ms-1">Vencido</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="text-muted">Sin productos registrados.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+{% endblock %}

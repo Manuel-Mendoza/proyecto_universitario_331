@@ -1,0 +1,42 @@
+{% extends 'layouts/app.html' %}
+{% block title %}Consultas{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <p class="text-primary fw-semibold mb-2">CONSULTAS</p>
+      <h1 class="h2">Consultas</h1>
+      <p class="text-muted mb-0">Historial de consultas veterinarias de Mundo Agropecuario CAM.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'consulta-new' %}">Nueva consulta</a>
+  </div>
+  <section class="card" aria-labelledby="consultations-list-title">
+    <div class="card-body">
+      <h2 id="consultations-list-title" class="visually-hidden">Lista de consultas</h2>
+      <div class="table-responsive">
+        <table class="table">
+          <caption class="visually-hidden">Consultas registradas</caption>
+          <thead><tr>
+            <th scope="col">Fecha</th>
+            <th scope="col">Animal</th>
+            <th scope="col">Motivo</th>
+            <th scope="col">Peso actual</th>
+            <th scope="col">Veterinario</th>
+          </tr></thead>
+          <tbody>
+            {% for consulta in consultas %}
+            <tr>
+              <th scope="row"><a href="{% url 'consulta-detail' consulta.id %}">{{ consulta.fecha_hora|date:"d/m/Y H:i" }}</a></th>
+              <td><a href="{% url 'animal-detail' consulta.animal.id %}">{{ consulta.animal.nombre_a|default:"Sin nombre" }}</a></td>
+              <td>{{ consulta.motivo }}</td>
+              <td>{{ consulta.peso_actual }} kg</td>
+              <td>{{ consulta.veterinario }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-muted">Sin consultas registradas.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+{% endblock %}

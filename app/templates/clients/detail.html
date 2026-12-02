@@ -1,0 +1,102 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+{% block title %}{{ cliente.nombres_c }} {{ cliente.apellidos_c }}{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <p class="text-primary fw-semibold mb-2">CLIENTES</p>
+      <h1 class="h2">{{ cliente.nombres_c }} {{ cliente.apellidos_c }}</h1>
+    </div>
+    <a class="btn btn-light" href="{% url 'cliente-list' %}">Volver a clientes</a>
+  </div>
+
+  <div class="cam-tabs" data-tabs>
+    <ul class="nav nav-tabs mb-4" role="tablist" aria-label="Secciones del cliente">
+      <li class="nav-item" role="presentation"><button class="nav-link active" id="tab-contacto" type="button" role="tab" aria-selected="true" aria-controls="panel-contacto" data-tab="contacto">Contacto</button></li>
+      <li class="nav-item" role="presentation"><button class="nav-link" id="tab-animales" type="button" role="tab" aria-selected="false" aria-controls="panel-animales" data-tab="animales">Animales</button></li>
+      <li class="nav-item" role="presentation"><button class="nav-link" id="tab-ventas" type="button" role="tab" aria-selected="false" aria-controls="panel-ventas" data-tab="ventas">Ventas</button></li>
+    </ul>
+    <div id="panel-contacto" class="cam-tab-panel" role="tabpanel" aria-labelledby="tab-contacto" tabindex="0">
+  <section class="card mb-4" aria-labelledby="client-data-title">
+    <div class="card-body">
+      <h2 id="client-data-title" class="h4 mb-3">Datos de contacto</h2>
+      <dl class="row mb-0">
+        <dt class="col-sm-3">Cédula</dt>
+        <dd class="col-sm-9">{{ cliente.id|stringformat:"s" }}</dd>
+        <dt class="col-sm-3">Teléfono</dt>
+        <dd class="col-sm-9">{{ cliente.telefono_c }}</dd>
+        <dt class="col-sm-3">Correo</dt>
+        <dd class="col-sm-9">{% if cliente.correo_c %}{{ cliente.correo_c }}{% else %}No registrado{% endif %}</dd>
+        <dt class="col-sm-3">Dirección</dt>
+        <dd class="col-sm-9 mb-0">{{ cliente.direccion_c }}</dd>
+      </dl>
+    </div>
+  </section>
+    </div>
+    <div id="panel-animales" class="cam-tab-panel" role="tabpanel" aria-labelledby="tab-animales" tabindex="0">
+  <section class="card mb-4" aria-labelledby="client-animals-title">
+    <div class="card-body">
+      <h2 id="client-animals-title" class="h4 mb-3">Animales</h2>
+      {% if cliente.animales %}
+      <div class="table-responsive">
+        <table class="table">
+          <caption class="visually-hidden">Animales de {{ cliente.nombres_c }} {{ cliente.apellidos_c }}</caption>
+          <thead><tr>
+            <th scope="col">Nombre</th>
+            <th scope="col">Especie</th>
+            <th scope="col">Raza</th>
+            <th scope="col">Sexo</th>
+          </tr></thead>
+          <tbody>
+            {% for animal in cliente.animales %}
+            <tr>
+              <th scope="row"><a href="{% url 'animal-detail' animal.id %}">{{ animal.nombre_a|default:"Sin nombre" }}</a></th>
+              <td>{{ animal.nombre_especie }}</td>
+              <td>{{ animal.nombre_r }}</td>
+              <td>{{ animal.sexo }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-muted mb-0">Sin animales registrados.</p>
+      {% endif %}
+    </div>
+  </section>
+    </div>
+    <div id="panel-ventas" class="cam-tab-panel" role="tabpanel" aria-labelledby="tab-ventas" tabindex="0">
+  <section class="card" aria-labelledby="client-sales-title">
+    <div class="card-body">
+      <h2 id="client-sales-title" class="h4 mb-3">Ventas</h2>
+      {% if cliente.ventas %}
+      <div class="table-responsive">
+        <table class="table">
+          <caption class="visually-hidden">Ventas de {{ cliente.nombres_c }} {{ cliente.apellidos_c }}</caption>
+          <thead><tr>
+            <th scope="col">Fecha</th>
+            <th scope="col">Método de pago</th>
+            <th scope="col">Total</th>
+          </tr></thead>
+          <tbody>
+            {% for venta in cliente.ventas %}
+            <tr>
+              <th scope="row"><a href="{% url 'venta-detail' venta.id %}">{{ venta.fecha_venta|date:"d/m/Y H:i" }}</a></th>
+              <td>{{ venta.metodo_pago }}</td>
+              <td>{{ venta.total }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-muted mb-0">Sin ventas registradas.</p>
+      {% endif %}
+    </div>
+  </section>
+    </div>
+  </div>
+{% endblock %}
+{% block scripts %}
+  <script src="{% static 'js/tabs.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,147 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+{% block title %}{{ animal.nombre_a|default:"Sin nombre" }}{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <p class="text-primary fw-semibold mb-2">ANIMALES</p>
+      <h1 class="h2">{{ animal.nombre_a|default:"Sin nombre" }}</h1>
+      <p class="text-muted mb-0">{{ animal.nombre_especie }} · {{ animal.nombre_r }}</p>
+    </div>
+    <a class="btn btn-light" href="{% url 'animal-list' %}">Volver a animales</a>
+  </div>
+
+  <div class="cam-tabs" data-tabs>
+    <ul class="nav nav-tabs mb-4" role="tablist" aria-label="Secciones del animal">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="tab-datos" type="button" role="tab" aria-selected="true" aria-controls="panel-datos" data-tab="datos">Datos</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-propietario" type="button" role="tab" aria-selected="false" aria-controls="panel-propietario" data-tab="propietario">Propietario</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-consultas" type="button" role="tab" aria-selected="false" aria-controls="panel-consultas" data-tab="consultas">Consultas</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-protocolo" type="button" role="tab" aria-selected="false" aria-controls="panel-protocolo" data-tab="protocolo">Protocolo sanitario</button>
+      </li>
+    </ul>
+
+    <div id="panel-datos" class="cam-tab-panel" role="tabpanel" aria-labelledby="tab-datos" tabindex="0">
+      <section class="card" aria-labelledby="animal-data-title">
+        <div class="card-body">
+          <h2 id="animal-data-title" class="h4 mb-3">Datos del animal</h2>
+          <dl class="row mb-0">
+            <dt class="col-sm-3">Especie</dt>
+            <dd class="col-sm-9">{{ animal.nombre_especie }}</dd>
+            <dt class="col-sm-3">Raza</dt>
+            <dd class="col-sm-9">{{ animal.nombre_r }}</dd>
+            <dt class="col-sm-3">Sexo</dt>
+            <dd class="col-sm-9">{{ animal.sexo }}</dd>
+            <dt class="col-sm-3">Fecha de nacimiento</dt>
+            <dd class="col-sm-9">{{ animal.fecha_naci|date:"d/m/Y" }} ({{ animal.edad }})</dd>
+            <dt class="col-sm-3">Peso inicial</dt>
+            <dd class="col-sm-9">{{ animal.peso_inicial }} kg</dd>
+            <dt class="col-sm-3">Color</dt>
+            <dd class="col-sm-9 mb-0">{{ animal.color }}</dd>
+          </dl>
+        </div>
+      </section>
+    </div>
+
+    <div id="panel-propietario" class="cam-tab-panel" role="tabpanel" aria-labelledby="tab-propietario" tabindex="0">
+      <section class="card" aria-labelledby="owner-title">
+        <div class="card-body">
+          <h2 id="owner-title" class="h4 mb-3">Propietario</h2>
+          <dl class="row mb-0">
+            <dt class="col-sm-3">Nombre</dt>
+            <dd class="col-sm-9">{{ animal.cliente.nombres_c }} {{ animal.cliente.apellidos_c }}</dd>
+            <dt class="col-sm-3">Teléfono</dt>
+            <dd class="col-sm-9">{{ animal.cliente.telefono_c }}</dd>
+            <dt class="col-sm-3">Correo</dt>
+            <dd class="col-sm-9">{% if animal.cliente.correo_c %}{{ animal.cliente.correo_c }}{% else %}No registrado{% endif %}</dd>
+            <dt class="col-sm-3">Dirección</dt>
+            <dd class="col-sm-9 mb-0">{{ animal.cliente.direccion_c }}</dd>
+          </dl>
+        </div>
+      </section>
+    </div>
+
+    <div id="panel-consultas" class="cam-tab-panel" role="tabpanel" aria-labelledby="tab-consultas" tabindex="0">
+      <section class="card" aria-labelledby="animal-consultations-title">
+        <div class="card-body">
+          <h2 id="animal-consultations-title" class="h4 mb-3">Consultas</h2>
+          {% if animal.consultas %}
+          <div class="table-responsive">
+            <table class="table">
+              <caption class="visually-hidden">Consultas del animal {{ animal.nombre_a|default:"sin nombre" }}</caption>
+              <thead><tr>
+                <th scope="col">Fecha</th>
+                <th scope="col">Motivo</th>
+                <th scope="col">Peso actual</th>
+                <th scope="col">Veterinario</th>
+              </tr></thead>
+              <tbody>
+                {% for consulta in animal.consultas %}
+                <tr>
+                  <td><a href="{% url 'consulta-detail' consulta.id %}">{{ consulta.fecha_hora|date:"d/m/Y H:i" }}</a></td>
+                  <td>{{ consulta.motivo }}</td>
+                  <td>{{ consulta.peso_actual }} kg</td>
+                  <td>{{ consulta.veterinario }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <p class="text-muted mb-0">Sin consultas registradas.</p>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+
+    <div id="panel-protocolo" class="cam-tab-panel" role="tabpanel" aria-labelledby="tab-protocolo" tabindex="0">
+      <section class="card" aria-labelledby="animal-protocol-title">
+        <div class="card-body">
+          <h2 id="animal-protocol-title" class="h4 mb-3">Protocolo sanitario</h2>
+          {% if animal.protocolo %}
+          <div class="table-responsive">
+            <table class="table">
+              <caption class="visually-hidden">Protocolo sanitario del animal {{ animal.nombre_a|default:"sin nombre" }}</caption>
+              <thead><tr>
+                <th scope="col">Protocolo</th>
+                <th scope="col">Dosis</th>
+                <th scope="col">Fecha programada</th>
+                <th scope="col">Estado</th>
+              </tr></thead>
+              <tbody>
+                {% for dosis in animal.protocolo %}
+                <tr>
+                  <td>{{ dosis.nombre_pro }}</td>
+                  <td>{{ dosis.numero_dosis }}</td>
+                  <td>{{ dosis.fecha_programada|date:"d/m/Y" }}</td>
+                  <td>
+                    {% if dosis.estado_dosis == 'Aplicada' %}
+                    <span class="badge bg-success">{{ dosis.estado_dosis }}</span>
+                    {% elif dosis.estado_dosis == 'Pendiente' %}
+                    <span class="badge bg-warning text-dark">{{ dosis.estado_dosis }}</span>
+                    {% else %}
+                    <span class="badge bg-danger">{{ dosis.estado_dosis }}</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <p class="text-muted mb-0">Sin protocolo sanitario asignado.</p>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+  </div>
+{% endblock %}
+{% block scripts %}
+  <script src="{% static 'js/tabs.js' %}" defer></script>
+{% endblock %}

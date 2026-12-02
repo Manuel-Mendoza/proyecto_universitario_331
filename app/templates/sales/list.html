@@ -1,0 +1,42 @@
+{% extends 'layouts/app.html' %}
+{% block title %}Ventas{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <p class="text-primary fw-semibold mb-2">VENTAS</p>
+      <h1 class="h2">Ventas</h1>
+      <p class="text-muted mb-0">Historial de ventas de Mundo Agropecuario CAM.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'venta-new' %}">Nueva venta</a>
+  </div>
+  <section class="card" aria-labelledby="sales-list-title">
+    <div class="card-body">
+      <h2 id="sales-list-title" class="visually-hidden">Lista de ventas</h2>
+      <div class="table-responsive">
+        <table class="table">
+          <caption class="visually-hidden">Ventas registradas</caption>
+          <thead><tr>
+            <th scope="col">Fecha</th>
+            <th scope="col">Cliente</th>
+            <th scope="col">Método de pago</th>
+            <th scope="col">Total</th>
+            <th scope="col">Vendedor</th>
+          </tr></thead>
+          <tbody>
+            {% for venta in ventas %}
+            <tr>
+              <th scope="row"><a href="{% url 'venta-detail' venta.id %}">{{ venta.fecha_venta|date:"d/m/Y H:i" }}</a></th>
+              <td>{{ venta.cliente.nombres_c }} {{ venta.cliente.apellidos_c }}</td>
+              <td>{{ venta.metodo_pago }}</td>
+              <td>{{ venta.total }}</td>
+              <td>{{ venta.empleado.nombre_em }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-muted">Sin ventas registradas.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+{% endblock %}
