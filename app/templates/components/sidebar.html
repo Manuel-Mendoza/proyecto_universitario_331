@@ -1,20 +1,42 @@
-<aside class="cam-sidebar" id="sidebar">
-  <a href="{% url 'home' %}" class="cam-brand">
-    {% include 'components/brand.html' only %}
-  </a>
-  <p class="text-muted small px-3">MENÚ PRINCIPAL</p>
+<aside class="cam-sidebar" id="sidebar" aria-label="Menú lateral">
+  <div class="cam-sidebar-top">
+    <a href="{% url 'home' %}" class="cam-brand">
+      {% include 'components/brand.html' only %}
+    </a>
+    <button type="button" class="cam-icon-button cam-sidebar-close" data-sidebar-close aria-label="Cerrar menú">
+      <i class="mdi mdi-close" aria-hidden="true"></i>
+    </button>
+  </div>
   <nav aria-label="Navegación principal" class="cam-nav">
-    <a href="{% url 'home' %}" {% if active_page == 'home' %}aria-current="page"{% endif %}>Dashboard</a>
-    <a href="{% url 'animal-list' %}" {% if active_page == 'animal-list' or active_page == 'animal-detail' or active_page == 'animal-register' %}aria-current="page"{% endif %}>Animales</a>
-    <a href="{% url 'consulta-list' %}" {% if active_page == 'consulta-list' or active_page == 'consulta-detail' or active_page == 'consulta-new' %}aria-current="page"{% endif %}>Consultas</a>
-    <a href="{% url 'protocolo-list' %}" {% if active_page == 'protocolo-list' or active_page == 'protocolo-aplicar' %}aria-current="page"{% endif %}>Protocolos</a>
-    <a href="{% url 'venta-list' %}" {% if active_page == 'venta-list' or active_page == 'venta-detail' or active_page == 'venta-new' %}aria-current="page"{% endif %}>Ventas</a>
-    <a href="{% url 'inventario-list' %}" {% if active_page == 'inventario-list' or active_page == 'compra-list' or active_page == 'compra-detail' or active_page == 'compra-new' %}aria-current="page"{% endif %}>Inventario</a>
-    <a href="{% url 'cliente-list' %}" {% if active_page == 'cliente-list' or active_page == 'cliente-detail' or active_page == 'cliente-new' %}aria-current="page"{% endif %}>Clientes</a>
-    <a href="{% url 'personal-list' %}" {% if active_page == 'personal-list' or active_page == 'personal-detail' %}aria-current="page"{% endif %}>Personal</a>
-    <form method="post" action="{% url 'logout' %}" class="cam-nav-form">
-      {% csrf_token %}
-      <button type="submit" class="cam-nav-logout">Cerrar sesión</button>
-    </form>
+    <a href="{% url 'home' %}" {% if active_page == 'home' %}aria-current="page"{% endif %}><i class="mdi mdi-view-dashboard-outline" aria-hidden="true"></i>Dashboard</a>
+
+    <p class="cam-nav-group" id="nav-clinica">Clínica</p>
+    <div role="group" aria-labelledby="nav-clinica" class="cam-nav-items">
+      <a href="{% url 'animal-list' %}" {% if active_page == 'animal-list' or active_page == 'animal-detail' or active_page == 'animal-register' %}aria-current="page"{% endif %}><i class="mdi mdi-paw" aria-hidden="true"></i>Animales</a>
+      <a href="{% url 'consulta-list' %}" {% if active_page == 'consulta-list' or active_page == 'consulta-detail' or active_page == 'consulta-new' %}aria-current="page"{% endif %}><i class="mdi mdi-stethoscope" aria-hidden="true"></i>Consultas</a>
+      <a href="{% url 'protocolo-list' %}" {% if active_page == 'protocolo-list' or active_page == 'protocolo-aplicar' %}aria-current="page"{% endif %}><i class="mdi mdi-needle" aria-hidden="true"></i>Protocolos</a>
+    </div>
+
+    <p class="cam-nav-group" id="nav-comercial">Comercial</p>
+    <div role="group" aria-labelledby="nav-comercial" class="cam-nav-items">
+      <a href="{% url 'venta-list' %}" {% if active_page == 'venta-list' or active_page == 'venta-detail' or active_page == 'venta-new' %}aria-current="page"{% endif %}><i class="mdi mdi-cash-register" aria-hidden="true"></i>Ventas</a>
+      <a href="{% url 'cliente-list' %}" {% if active_page == 'cliente-list' or active_page == 'cliente-detail' or active_page == 'cliente-new' %}aria-current="page"{% endif %}><i class="mdi mdi-account-group-outline" aria-hidden="true"></i>Clientes</a>
+    </div>
+
+    <p class="cam-nav-group" id="nav-almacen">Almacén</p>
+    <div role="group" aria-labelledby="nav-almacen" class="cam-nav-items">
+      <a href="{% url 'inventario-list' %}" {% if active_page == 'inventario-list' %}aria-current="page"{% endif %}><i class="mdi mdi-package-variant-closed" aria-hidden="true"></i>Inventario</a>
+      <a href="{% url 'compra-list' %}" {% if active_page == 'compra-list' or active_page == 'compra-detail' or active_page == 'compra-new' %}aria-current="page"{% endif %}><i class="mdi mdi-cart-outline" aria-hidden="true"></i>Compras</a>
+    </div>
+
+    <p class="cam-nav-group" id="nav-admin">Administración</p>
+    <div role="group" aria-labelledby="nav-admin" class="cam-nav-items">
+      <a href="{% url 'personal-list' %}" {% if active_page == 'personal-list' or active_page == 'personal-detail' %}aria-current="page"{% endif %}><i class="mdi mdi-badge-account-outline" aria-hidden="true"></i>Personal</a>
+    </div>
   </nav>
+  <form method="post" action="{% url 'logout' %}" class="cam-nav-form">
+    {% csrf_token %}
+    <button type="submit" class="cam-nav-logout"><i class="mdi mdi-logout" aria-hidden="true"></i>Cerrar sesión</button>
+  </form>
 </aside>
+<div class="cam-sidebar-backdrop" data-sidebar-close hidden></div>

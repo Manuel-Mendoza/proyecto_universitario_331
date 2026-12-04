@@ -401,7 +401,7 @@ class InventoryTests(SesionTestCase):
         self.assertContains(response, 'Distribuidora Agro Norte')
         self.assertContains(response, f'href="{reverse("compra-detail", args=[1])}"')
         self.assertContains(response, f'href="{reverse("compra-new")}"')
-        self.assertContains(response, f'href="{reverse("inventario-list")}" aria-current="page"', count=1)
+        self.assertContains(response, f'href="{reverse("compra-list")}" aria-current="page"', count=1)
         self.assertContains(response, 'aria-current="page"', count=1)
 
     def test_purchase_detail_shows_lines(self):
@@ -669,6 +669,23 @@ class TemplateStructureTests(SesionTestCase):
                     self.assertTemplateUsed(response, template)
                 self.assertContains(response, f'href="{reverse(route)}" aria-current="page"')
                 self.assertContains(response, 'aria-current="page"', count=1)
+
+    def test_sidebar_groups_sections_and_lists_purchases(self):
+        response = self.client.get(reverse('home'))
+        for grupo in ('Clínica', 'Comercial', 'Almacén', 'Administración'):
+            self.assertContains(response, f'>{grupo}</p>')
+        self.assertContains(response, f'href="{reverse("compra-list")}"')
+        self.assertContains(response, 'materialdesignicons.min.css')
+        self.assertContains(response, 'aria-controls="sidebar"')
+        self.assertContains(response, '/static/js/sidebar.js')
+
+    def test_header_shows_quick_actions_and_user(self):
+        response = self.client.get(reverse('animal-list'))
+        self.assertContains(response, f'href="{reverse("consulta-new")}"')
+        self.assertContains(response, f'href="{reverse("venta-new")}"')
+        self.assertContains(response, 'laura.rios')
+        self.assertContains(response, 'Sistema de gestión veterinaria y agropecuaria')
+        self.assertNotContains(response, 'Gestión de animales')
 
     def test_login_uses_auth_layout_without_app_navigation(self):
         response = self.client.get(reverse('login'))

@@ -1,3 +1,17 @@
 <header class="cam-header">
-  <span class="fw-bold">Mundo Agropecuario CAM</span>
+  <div class="cam-header-start">
+    <button type="button" class="cam-icon-button cam-menu-toggle" data-sidebar-open aria-controls="sidebar" aria-expanded="false" aria-label="Abrir menú">
+      <i class="mdi mdi-menu" aria-hidden="true"></i>
+    </button>
+    <p class="cam-header-date mb-0">{% now "l, j \d\e F \d\e Y" %}</p>
+  </div>
+  <div class="cam-header-end">
+    <nav aria-label="Accesos rápidos" class="cam-quick-actions">
+      <a class="btn btn-sm btn-primary" href="{% url 'consulta-new' %}"><i class="mdi mdi-plus" aria-hidden="true"></i>Consulta</a>
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'venta-new' %}"><i class="mdi mdi-plus" aria-hidden="true"></i>Venta</a>
+    </nav>
+    {% if usuario %}
+    <span class="cam-user"><i class="mdi mdi-account-circle-outline" aria-hidden="true"></i><span class="visually-hidden">Usuario: </span>{{ usuario }}</span>
+    {% endif %}
+  </div>
 </header>

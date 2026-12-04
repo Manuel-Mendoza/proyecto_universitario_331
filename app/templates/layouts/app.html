@@ -1,15 +1,18 @@
 {% extends 'base.html' %}
+{% load static %}
+{% block styles %}<link rel="stylesheet" href="{% static 'staradmin/vendors/mdi/css/materialdesignicons.min.css' %}" />{% endblock %}
 {% block body_class %}cam-app{% endblock %}
 {% block body %}
   <a class="visually-hidden-focusable" href="#main-content">Saltar al contenido</a>
   <div class="cam-layout">
     {% include 'components/sidebar.html' with active_page=request.resolver_match.url_name csrf_token=csrf_token only %}
     <div class="cam-main">
-      {% include 'components/header.html' only %}
+      {% include 'components/header.html' with usuario=request.session.usuario_demo only %}
       <main id="main-content" class="cam-content">
         {% block content %}{% endblock %}
       </main>
       {% include 'components/footer.html' only %}
     </div>
   </div>
+  <script src="{% static 'js/sidebar.js' %}" defer></script>
 {% endblock %}
