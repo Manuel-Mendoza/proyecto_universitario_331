@@ -92,14 +92,20 @@
     </div>
   </form>
   <dialog id="sale-client-dialog" class="cam-client-dialog" aria-labelledby="sale-client-title">
-    <form id="sale-client-form" method="dialog" class="card">
+    <form id="sale-client-form" method="dialog" class="card" data-url="{% url 'cliente-quick-create' %}" novalidate>
+      {% csrf_token %}
       <div class="card-body">
         <h2 id="sale-client-title" class="h4 mb-2">Registrar cliente</h2>
-        <p class="text-muted mb-3">El registro se simula para esta venta.</p>
+        <p class="text-muted mb-3">El cliente quedará guardado en el sistema y seleccionado para esta venta.</p>
+        <div id="sale-client-error" class="alert cam-alert cam-alert-error" role="alert" hidden>
+          <i class="mdi mdi-alert-circle-outline" aria-hidden="true"></i>
+          <span></span>
+        </div>
         <div class="row g-3">
           <div class="col-12">
-            <label for="idClientes" class="form-label">Cédula</label>
-            <input id="idClientes" name="idClientes" class="form-control" type="text" readonly />
+            <label for="cliente_cedula" class="form-label">Cédula</label>
+            <input id="cliente_cedula" name="cedula" class="form-control" type="text" readonly />
+            <div class="cam-field-error" id="cedula-error" hidden></div>
           </div>
           {% include 'clients/contact_fields.html' only %}
         </div>

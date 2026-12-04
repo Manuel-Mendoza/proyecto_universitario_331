@@ -6,111 +6,10 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from animales.models import Animal
+from clientes.models import Cliente
+
 from .dosificacion import calcular_dosis, formatear_numero, leer_peso
-
-
-CLIENTES = [
-    {
-        'id': 10000001,
-        'nombres_c': 'María', 'apellidos_c': 'Pérez',
-        'telefono_c': '555-0101', 'correo_c': 'maria.perez@correo.com',
-        'direccion_c': 'Av. Principal 120',
-    },
-    {
-        'id': 10000002,
-        'nombres_c': 'Juan', 'apellidos_c': 'Quispe',
-        'telefono_c': '555-0148', 'correo_c': '',
-        'direccion_c': 'Jr. Los Olivos 45',
-    },
-    {
-        'id': 10000003,
-        'nombres_c': 'Lucía', 'apellidos_c': 'Ramos',
-        'telefono_c': '555-0175', 'correo_c': 'lucia.ramos@correo.com',
-        'direccion_c': 'Calle Las Flores 88',
-    },
-    {
-        'id': 10000004,
-        'nombres_c': 'Carlos', 'apellidos_c': 'Mendoza',
-        'telefono_c': '555-0192', 'correo_c': '',
-        'direccion_c': 'Pasaje Sol 7',
-    },
-    {
-        'id': 10000005,
-        'nombres_c': 'Pedro', 'apellidos_c': 'Huamán',
-        'telefono_c': '555-0233', 'correo_c': '',
-        'direccion_c': 'Km 14 carretera a la costa',
-    },
-]
-
-
-ANIMALES = [
-    {
-        'id': 1,
-        'nombre_a': 'Luna',
-        'nombre_especie': 'Canino',
-        'nombre_r': 'Mestizo / sin raza definida',
-        'sexo': 'Hembra',
-        'fecha_naci': date(2022, 3, 15),
-        'peso_inicial': Decimal('4.50'),
-        'color': 'Blanco y marrón',
-        'cliente_id': 10000001,
-    },
-    {
-        'id': 2,
-        'nombre_a': 'Michi',
-        'nombre_especie': 'Felino',
-        'nombre_r': 'Mestizo / sin raza definida',
-        'sexo': 'Macho',
-        'fecha_naci': date(2024, 7, 2),
-        'peso_inicial': Decimal('3.20'),
-        'color': 'Gris',
-        'cliente_id': 10000002,
-    },
-    {
-        'id': 3,
-        'nombre_a': 'Rocky',
-        'nombre_especie': 'Canino',
-        'nombre_r': 'Pastor alemán',
-        'sexo': 'Macho',
-        'fecha_naci': date(2019, 5, 20),
-        'peso_inicial': Decimal('28.00'),
-        'color': 'Negro y fuego',
-        'cliente_id': 10000003,
-    },
-    {
-        'id': 4,
-        'nombre_a': 'Pelusa',
-        'nombre_especie': 'Otra',
-        'nombre_r': 'Mestizo / sin raza definida',
-        'sexo': 'Desconocido',
-        'fecha_naci': date(2025, 1, 10),
-        'peso_inicial': Decimal('1.80'),
-        'color': 'Beige',
-        'cliente_id': 10000004,
-    },
-    {
-        'id': 5,
-        'nombre_a': 'Toby',
-        'nombre_especie': 'Canino',
-        'nombre_r': 'Mestizo / sin raza definida',
-        'sexo': 'Macho',
-        'fecha_naci': date(2023, 11, 30),
-        'peso_inicial': Decimal('9.10'),
-        'color': 'Café',
-        'cliente_id': 10000001,
-    },
-    {
-        'id': 6,
-        'nombre_a': None,
-        'nombre_especie': 'Bovino',
-        'nombre_r': 'Holstein',
-        'sexo': 'Hembra',
-        'fecha_naci': date(2024, 2, 10),
-        'peso_inicial': Decimal('380.00'),
-        'color': 'Blanco y negro',
-        'cliente_id': 10000005,
-    },
-]
 
 
 CONSULTAS = [
@@ -442,57 +341,69 @@ VENTAS = [
 METODOS_PAGO = ('Efectivo', 'Tarjeta', 'Transferencia')
 
 
-def _edad(fecha_nacimiento):
-    hoy = date.today()
-    anios = hoy.year - fecha_nacimiento.year - (
-        (hoy.month, hoy.day) < (fecha_nacimiento.month, fecha_nacimiento.day)
-    )
-    if anios < 1:
-        return 'Menos de 1 año'
-    if anios == 1:
-        return '1 año'
-    return f'{anios} años'
-
-
 def _por_id(coleccion, item_id):
     return next(item for item in coleccion if item['id'] == item_id)
 
 
-def _animal(animal):
+def _cliente(cedula):
+    """Busca el cliente en la base de datos; los demás módulos aún usan datos de ejemplo."""
+    cliente = Cliente.objects.filter(pk=cedula).first()
+    if cliente is None:
+        return {'pk': cedula, 'nombres_c': 'Cliente', 'apellidos_c': 'no registrado',
+                'telefono_c': '', 'correo_c': '', 'direccion_c': ''}
+    return cliente
+
+
+def _animales_por_id():
+    return Animal.objects.select_related('cliente', 'especie', 'raza').in_bulk()
+
+
+def _con_animal(registros, animales=None):
+    """Asocia cada registro de demostración con su animal de la base de datos.
+
+    Los registros de animales eliminados (por ejemplo, en cascada al borrar su
+    propietario) se descartan.
+    """
+    animales = _animales_por_id() if animales is None else animales
+    return [{**r, 'animal': animales[r['animal_id']]} for r in registros if r['animal_id'] in animales]
+
+
+def _ventas_vigentes():
+    """Ventas de demostración cuyo cliente sigue existiendo."""
+    cedulas = set(Cliente.objects.values_list('pk', flat=True))
+    return [v for v in VENTAS if v['cliente_id'] in cedulas]
+
+
+def consultas_de_animal(animal_id):
+    return [c for c in CONSULTAS if c['animal_id'] == animal_id]
+
+
+def dosis_de_animal(animal_id):
+    return [d for d in PROTOCOLO_DOSIS if d['animal_id'] == animal_id]
+
+
+def relaciones_de_cliente(cedula):
+    """Animales del cliente y los registros que se borran con él en cascada."""
+    animales = list(Animal.objects.filter(cliente_id=cedula).select_related('especie', 'raza'))
+    ids_animales = {a.id for a in animales}
     return {
-        **animal,
-        'edad': _edad(animal['fecha_naci']),
-        'cliente': _por_id(CLIENTES, animal['cliente_id']),
-        'consultas': [c for c in CONSULTAS if c['animal_id'] == animal['id']],
-        'protocolo': [d for d in PROTOCOLO_DOSIS if d['animal_id'] == animal['id']],
+        'animales': animales,
+        'consultas': [c for c in CONSULTAS if c['animal_id'] in ids_animales],
+        'dosis': [d for d in PROTOCOLO_DOSIS if d['animal_id'] in ids_animales],
+        'ventas': [_venta(v) for v in VENTAS if v['cliente_id'] == cedula],
     }
-
-
-def _animal_por_id(animal_id):
-    return _por_id(ANIMALES, animal_id)
-
-
-def animal_list(request):
-    animales = [_animal(animal) for animal in ANIMALES]
-    return render(request, 'animals/list.html', {'animales': animales})
-
-
-def animal_detail(request, animal_id):
-    animal = next((a for a in ANIMALES if a['id'] == animal_id), None)
-    if animal is None:
-        raise Http404('Animal no encontrado')
-    return render(request, 'animals/detail.html', {'animal': _animal(animal)})
 
 
 def consulta_list(request):
     consultas = sorted(CONSULTAS, key=lambda c: c['fecha_hora'], reverse=True)
-    filas = [{**c, 'animal': _animal_por_id(c['animal_id'])} for c in consultas]
+    filas = _con_animal(consultas)
     return render(request, 'consultations/list.html', {'consultas': filas})
 
 
 def consulta_detail(request, consulta_id):
     consulta = next((c for c in CONSULTAS if c['id'] == consulta_id), None)
-    if consulta is None:
+    animal = consulta and Animal.objects.select_related('especie', 'raza').filter(pk=consulta['animal_id']).first()
+    if animal is None:
         raise Http404('Consulta no encontrada')
     receta = consulta['receta']
     if receta:
@@ -506,7 +417,7 @@ def consulta_detail(request, consulta_id):
     return render(request, 'consultations/detail.html', {
         'consulta': {
             **consulta,
-            'animal': _animal_por_id(consulta['animal_id']),
+            'animal': animal,
             'receta': receta,
         },
     })
@@ -515,7 +426,7 @@ def consulta_detail(request, consulta_id):
 @require_GET
 def consulta_new(request):
     return render(request, 'consultations/new.html', {
-        'animales': ANIMALES,
+        'animales': Animal.objects.select_related('especie'),
         'medicamentos': MEDICAMENTOS,
         'fecha_emision': timezone.localdate(),
         'fecha_consulta': timezone.localtime(),
@@ -562,7 +473,7 @@ def protocolo_list(request):
     dosis = sorted(PROTOCOLO_DOSIS, key=lambda d: d['fecha_programada'])
     if estado:
         dosis = [d for d in dosis if d['estado_dosis'] == estado]
-    filas = [{**d, 'animal': _animal_por_id(d['animal_id'])} for d in dosis]
+    filas = _con_animal(dosis)
     return render(request, 'protocols/list.html', {
         'filas': filas,
         'estado': estado,
@@ -573,11 +484,10 @@ def protocolo_list(request):
 @require_GET
 def protocolo_aplicar(request, dosis_id):
     dosis = next((d for d in PROTOCOLO_DOSIS if d['id'] == dosis_id), None)
-    if dosis is None:
+    filas = _con_animal([dosis]) if dosis else []
+    if not filas:
         raise Http404('Dosis no encontrada')
-    return render(request, 'protocols/apply.html', {
-        'dosis': {**dosis, 'animal': _animal_por_id(dosis['animal_id'])},
-    })
+    return render(request, 'protocols/apply.html', {'dosis': filas[0]})
 
 
 def _venta(venta):
@@ -587,7 +497,7 @@ def _venta(venta):
     ]
     return {
         **venta,
-        'cliente': _por_id(CLIENTES, venta['cliente_id']),
+        'cliente': _cliente(venta['cliente_id']),
         'empleado': _por_id(EMPLEADOS, venta['empleado_id']),
         'detalles': detalles,
     }
@@ -595,13 +505,13 @@ def _venta(venta):
 
 @require_GET
 def venta_list(request):
-    ventas = sorted(VENTAS, key=lambda v: v['fecha_venta'], reverse=True)
+    ventas = sorted(_ventas_vigentes(), key=lambda v: v['fecha_venta'], reverse=True)
     return render(request, 'sales/list.html', {'ventas': [_venta(v) for v in ventas]})
 
 
 @require_GET
 def venta_detail(request, venta_id):
-    venta = next((v for v in VENTAS if v['id'] == venta_id), None)
+    venta = next((v for v in _ventas_vigentes() if v['id'] == venta_id), None)
     if venta is None:
         raise Http404('Venta no encontrada')
     return render(request, 'sales/detail.html', {'venta': _venta(venta)})
@@ -628,8 +538,10 @@ def venta_new(request):
 
     return render(request, 'sales/new.html', {
         'clientes': [
-            {field: cliente[field] for field in ('id', 'nombres_c', 'apellidos_c')}
-            for cliente in CLIENTES
+            {'id': cedula, 'nombres_c': nombres, 'apellidos_c': apellidos}
+            for cedula, nombres, apellidos in Cliente.objects.values_list(
+                'cedula', 'nombres_c', 'apellidos_c',
+            )
         ],
         'fecha_venta': timezone.localtime(),
         'vendedor': vendedor,
@@ -684,49 +596,13 @@ def compra_new(request):
     })
 
 
-def _cliente_con_relaciones(cliente):
-    return {
-        **cliente,
-        'animales': [a for a in ANIMALES if a['cliente_id'] == cliente['id']],
-        'ventas': [_venta(v) for v in VENTAS if v['cliente_id'] == cliente['id']],
-    }
-
-
-@require_GET
-def cliente_list(request):
-    clientes = sorted(CLIENTES, key=lambda c: (c['apellidos_c'], c['nombres_c']))
-    filas = [
-        {**c, 'total_animales': sum(1 for a in ANIMALES if a['cliente_id'] == c['id'])}
-        for c in clientes
-    ]
-    return render(request, 'clients/list.html', {'clientes': filas})
-
-
-@require_GET
-def cliente_detail(request, cliente_id):
-    cliente = next((c for c in CLIENTES if c['id'] == cliente_id), None)
-    if cliente is None:
-        raise Http404('Cliente no encontrado')
-    return render(request, 'clients/detail.html', {
-        'cliente': _cliente_con_relaciones(cliente),
-    })
-
-
-@require_GET
-def cliente_new(request):
-    return render(request, 'clients/new.html')
-
-
 def _consultas_de(empleado):
-    return [
-        {**c, 'animal': _animal_por_id(c['animal_id'])}
-        for c in sorted(CONSULTAS, key=lambda c: c['fecha_hora'], reverse=True)
-        if c['veterinario'] == empleado['nombre_em']
-    ]
+    consultas = sorted(CONSULTAS, key=lambda c: c['fecha_hora'], reverse=True)
+    return _con_animal([c for c in consultas if c['veterinario'] == empleado['nombre_em']])
 
 
 def _ventas_de(empleado):
-    return [_venta(v) for v in VENTAS if v['empleado_id'] == empleado['id']]
+    return [_venta(v) for v in _ventas_vigentes() if v['empleado_id'] == empleado['id']]
 
 
 def _compras_de(empleado):

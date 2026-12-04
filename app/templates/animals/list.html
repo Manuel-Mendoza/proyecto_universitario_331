@@ -30,9 +30,11 @@
               <td>{{ animal.nombre_especie }}</td>
               <td>{{ animal.nombre_r }}</td>
               <td>{{ animal.sexo }}</td>
-              <td>{{ animal.cliente.nombres_c }} {{ animal.cliente.apellidos_c }}</td>
+              <td><a href="{% url 'cliente-detail' animal.cliente.pk %}">{{ animal.cliente.nombre_completo }}</a></td>
               <td>{{ animal.edad }}</td>
             </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-muted">Sin animales registrados.</td></tr>
             {% endfor %}
           </tbody>
         </table>

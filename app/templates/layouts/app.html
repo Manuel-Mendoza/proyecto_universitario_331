@@ -9,6 +9,7 @@
     <div class="cam-main">
       {% include 'components/header.html' with usuario=request.session.usuario_demo only %}
       <main id="main-content" class="cam-content">
+        {% include 'components/messages.html' %}
         {% block content %}{% endblock %}
       </main>
       {% include 'components/footer.html' only %}

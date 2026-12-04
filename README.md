@@ -29,10 +29,34 @@ La configuración inicial es exclusivamente para desarrollo. Las variables de
 `app/.env.example` documentan las opciones disponibles; Django las lee del
 entorno del proceso, no carga automáticamente un archivo `.env`.
 
+## Módulos conectados a la base de datos
+
+**Clientes (CRUD completo).** El modelo `Cliente` usa la tabla `Clientes` del
+script SQL, con la cédula (`idClientes`) como clave primaria. Desde
+`/clientes/` se puede listar y buscar (por cédula, nombre o apellido),
+registrar, ver, editar y eliminar clientes. La cédula no se modifica al editar.
+
+**Animales.** Los modelos `Especie`, `Raza` y `Animal` usan las tablas del
+script SQL. Desde `/animales/registrar/` se registra un animal; la lista de
+razas se filtra según la especie elegida y se valida que coincidan. La ficha del
+cliente tiene un acceso para registrarle un animal con el propietario ya
+seleccionado.
+
+**Eliminación en cascada.** `Animal.cliente` usa `on_delete=CASCADE`: al
+eliminar un cliente se borran sus animales, tras una confirmación que lista todo
+lo que se perderá. Las consultas, dosis de protocolo y ventas todavía son datos
+de demostración en memoria; las de animales o clientes eliminados dejan de
+mostrarse.
+
+`migrate` carga cinco clientes, especies y razas comunes y seis animales de
+ejemplo.
+
 ## Estructura
 
 ```text
 app/
+├── animales/        # Especies, razas y animales (modelos, registro, pruebas)
+├── clientes/        # CRUD de clientes (modelo, formulario, vistas, pruebas)
 ├── config/          # Configuración, rutas y pruebas de Django
 ├── templates/       # Login, dashboard y módulo de animales
 ├── static/          # CSS y futuros archivos JavaScript e imágenes

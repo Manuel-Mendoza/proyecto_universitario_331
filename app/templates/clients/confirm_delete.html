@@ -1,0 +1,40 @@
+{% extends 'layouts/app.html' %}
+{% block title %}Eliminar cliente{% endblock %}
+{% block content %}
+  <p class="text-primary fw-semibold mb-2">CLIENTES</p>
+  <h1 class="h2">Eliminar cliente</h1>
+
+  <section class="card cam-danger-card mt-4" aria-labelledby="delete-title">
+    <div class="card-body">
+      <h2 id="delete-title" class="h4 mb-3">{{ cliente.nombre_completo }}</h2>
+      <dl class="row mb-4">
+        <dt class="col-sm-3">Cédula</dt>
+        <dd class="col-sm-9">{{ cliente.pk|stringformat:"s" }}</dd>
+        <dt class="col-sm-3">Teléfono</dt>
+        <dd class="col-sm-9 mb-0">{{ cliente.telefono_c }}</dd>
+      </dl>
+
+      {% if resumen %}
+      <div class="alert cam-alert cam-alert-error" role="alert">
+        <i class="mdi mdi-alert-circle-outline" aria-hidden="true"></i>
+        <div>
+          <p class="mb-2"><strong>Junto con el cliente se eliminará todo esto: {{ resumen }}.</strong></p>
+          <ul class="mb-0">
+            {% for animal in animales %}<li>Animal: {{ animal.nombre_a|default:"Sin nombre" }} ({{ animal.nombre_especie }})</li>{% endfor %}
+            {% if consultas %}<li>{{ consultas|length }} consulta{{ consultas|length|pluralize }} de esos animales, con sus recetas</li>{% endif %}
+            {% if dosis %}<li>{{ dosis|length }} dosis del protocolo sanitario</li>{% endif %}
+            {% for venta in ventas %}<li>Venta del {{ venta.fecha_venta|date:"d/m/Y" }} por {{ venta.total }}</li>{% endfor %}
+          </ul>
+        </div>
+      </div>
+      {% endif %}
+
+      <p>¿Seguro que deseas eliminar este cliente{% if resumen %} y todos sus registros{% endif %}? <strong>Esta acción no se puede deshacer.</strong></p>
+      <form method="post" class="d-flex flex-wrap gap-3">
+        {% csrf_token %}
+        <button class="btn btn-danger" type="submit">Sí, eliminar{% if resumen %} todo{% else %} cliente{% endif %}</button>
+        <a class="btn btn-light" href="{% url 'cliente-detail' cliente.pk %}">Cancelar</a>
+      </form>
+    </div>
+  </section>
+{% endblock %}

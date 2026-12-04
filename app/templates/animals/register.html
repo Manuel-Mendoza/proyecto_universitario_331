@@ -1,69 +1,44 @@
 {% extends 'layouts/app.html' %}
+{% load static %}
 {% block title %}Registrar animal{% endblock %}
 {% block content %}
   <p class="text-primary fw-semibold mb-2">ANIMALES</p>
   <h1 class="h2">Registrar animal</h1>
-  <p class="text-muted mb-4">Completa la información básica del animal.</p>
-  <section class="card">
-    <div class="card-body">
-      <h2 class="h4 mb-3">Datos del animal</h2>
-      <form method="post" onsubmit="return false;">
+  <p class="text-muted mb-4">Completa la información básica del animal. Los campos con <span class="cam-required">*</span> son obligatorios.</p>
+
+  {% if form.errors %}
+  <div class="alert cam-alert cam-alert-error" role="alert">
+    <i class="mdi mdi-alert-circle-outline" aria-hidden="true"></i>
+    <span>Revisa los campos marcados para continuar.</span>
+  </div>
+  {% endif %}
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <section class="card mb-4" aria-labelledby="animal-form-title">
+      <div class="card-body">
+        <h2 id="animal-form-title" class="h4 mb-3">Datos del animal</h2>
         <div class="row g-4">
-         
-          <div class="col-md-6">
-            <label for="id_clientes" class="form-label">Cliente / propietario</label>
-            <select id="id_clientes" name="id_clientes" class="form-select">
-              <option value="">Selecciona un cliente</option>
-            </select>
-          </div>
-          <div class="col-12">
-            <label for="nombre_a" class="form-label">Nombre (opcional)</label>
-            <input id="nombre_a" name="nombre_a" class="form-control" type="text" placeholder="Ej.: Luna" />
-          </div>
-          <div class="col-md-6">
-            <label for="id_especie" class="form-label">Especie</label>
-            <select id="id_especie" name="id_especie" class="form-select">
-              <option value="">Selecciona una especie</option>
-              <option value="demo-canino">Canino</option>
-              <option value="demo-felino">Felino</option>
-              <option value="demo-otro">Otra</option>
-            </select>
-          </div>
-          <div class="col-md-6">
-            <label for="id_raza" class="form-label">Raza</label>
-            <select id="id_raza" name="id_raza" class="form-select">
-              <option value="">Selecciona una raza</option>
-              <option value="demo-mestizo">Mestizo / sin raza definida</option>
-            </select>
-          </div>
-          <div class="col-md-6">
-            <label for="fecha_nacimiento" class="form-label">Fecha de nacimiento</label>
-            <input id="fecha_nacimiento" name="fecha_nacimiento" class="form-control" type="date" />
-          </div>
-          <div class="col-md-6">
-            <label for="sexo" class="form-label">Sexo</label>
-            <select id="sexo" name="sexo" class="form-select">
-              <option value="">Selecciona el sexo</option>
-              <option value="macho">Macho</option>
-              <option value="hembra">Hembra</option>
-              <option value="desconocido">Desconocido</option>
-            </select>
-          </div>
-          <div class="col-md-6">
-            <label for="peso_inicial" class="form-label">Peso inicial (kg)</label>
-            <input id="peso_inicial" name="peso_inicial" class="form-control" type="number" min="0.01" step="0.01" placeholder="Ej.: 4,50" />
-          </div>
-          <div class="col-md-6">
-            <label for="color" class="form-label">Color</label>
-            <input id="color" name="color" class="form-control" type="text" placeholder="Ej.: Blanco y marrón" />
-          </div>
+          {% include 'components/form_field.html' with field=form.cliente %}
+          {% include 'components/form_field.html' with field=form.nombre_a %}
+          {% include 'components/form_field.html' with field=form.especie %}
+          {% include 'components/form_field.html' with field=form.raza %}
+          {% include 'components/form_field.html' with field=form.fecha_naci %}
+          {% include 'components/form_field.html' with field=form.sexo %}
+          {% include 'components/form_field.html' with field=form.peso_inicial %}
+          {% include 'components/form_field.html' with field=form.color %}
         </div>
-        <div class="d-flex flex-wrap gap-3 mt-4">
-          <button class="btn btn-primary" type="button" disabled>Guardar animal</button>
-          <button class="btn btn-outline-primary" type="reset">Limpiar campos</button>
-          <a class="btn btn-light" href="{% url 'animal-list' %}">Volver a animales</a>
-        </div>
-      </form>
+        {% if not form.fields.cliente.queryset.exists %}
+        <p class="text-muted mt-3 mb-0">No hay clientes registrados. <a href="{% url 'cliente-new' %}">Registra un cliente</a> primero.</p>
+        {% endif %}
+      </div>
+    </section>
+    <div class="d-flex flex-wrap gap-3">
+      <button class="btn btn-primary" type="submit">Guardar animal</button>
+      <a class="btn btn-light" href="{% url 'animal-list' %}">Cancelar</a>
     </div>
-  </section>
+  </form>
+{% endblock %}
+{% block scripts %}
+  <script src="{% static 'js/razas.js' %}" defer></script>
 {% endblock %}

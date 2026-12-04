@@ -120,23 +120,84 @@ searchInput.addEventListener('keydown', event => {
 });
 saleForm.addEventListener('reset', clearSelection);
 
+const dialogError = document.getElementById('sale-client-error');
+const submitButton = clientForm.querySelector('button[value="confirmar"]');
+
+function clearDialogErrors() {
+  dialogError.hidden = true;
+  for (const field of clientForm.querySelectorAll('[aria-invalid]')) {
+    field.removeAttribute('aria-invalid');
+    field.removeAttribute('aria-describedby');
+  }
+  for (const message of clientForm.querySelectorAll('.cam-field-error')) {
+    message.hidden = true;
+    message.textContent = '';
+  }
+}
+
+function showDialogErrors(errors) {
+  let first = null;
+  for (const [name, messages] of Object.entries(errors)) {
+    const field = clientForm.elements[name];
+    const message = document.getElementById(`${name}-error`);
+    if (!field || !message) {
+      dialogError.querySelector('span').textContent = messages.join(' ');
+      dialogError.hidden = false;
+      continue;
+    }
+    message.textContent = messages.join(' ');
+    message.hidden = false;
+    field.setAttribute('aria-invalid', 'true');
+    field.setAttribute('aria-describedby', message.id);
+    first = first || field;
+  }
+  (first && !first.readOnly ? first : clientForm.elements.nombres_c).focus();
+}
+
+function showDialogFailure(text) {
+  dialogError.querySelector('span').textContent = text;
+  dialogError.hidden = false;
+}
+
 registerButton.addEventListener('click', () => {
   clientForm.reset();
-  clientForm.elements.idClientes.value = Number(searchInput.value.trim());
+  clearDialogErrors();
+  clientForm.elements.cedula.value = Number(searchInput.value.trim());
   dialog.showModal();
   clientForm.elements.nombres_c.focus();
 });
 
-clientForm.addEventListener('submit', event => {
+clientForm.addEventListener('submit', async event => {
   if (event.submitter?.value === 'cancelar') return;
 
   event.preventDefault();
-  const client = Object.fromEntries(new FormData(clientForm));
-  client.id = Number(client.idClientes);
-  client.nombres_c = client.nombres_c.trim();
-  client.apellidos_c = client.apellidos_c.trim();
-  clients.set(client.id, client);
-  selectClient(client);
-  dialog.close();
-  searchInput.focus();
+  clearDialogErrors();
+  submitButton.disabled = true;
+  try {
+    const response = await fetch(clientForm.dataset.url, {
+      method: 'POST',
+      body: new FormData(clientForm),
+      headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      credentials: 'same-origin',
+    });
+    const type = response.headers.get('Content-Type') || '';
+    if (!type.includes('application/json')) {
+      showDialogFailure('No se pudo registrar el cliente. Verifica que tu sesión siga activa.');
+      return;
+    }
+    const data = await response.json();
+    if (!response.ok) {
+      showDialogErrors(data.errores || {});
+      return;
+    }
+    clients.set(data.cliente.id, data.cliente);
+    selectClient(data.cliente);
+    status.textContent = `Cliente registrado y seleccionado: ${clientName(data.cliente)}.`;
+    dialog.close();
+    searchInput.focus();
+  } catch (error) {
+    showDialogFailure('No se pudo conectar con el servidor. Intenta de nuevo.');
+  } finally {
+    submitButton.disabled = false;
+  }
 });

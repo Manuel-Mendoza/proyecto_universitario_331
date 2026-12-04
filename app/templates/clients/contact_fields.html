@@ -1,20 +1,26 @@
+{% comment %}Campos de contacto del registro rápido de clientes (ventana de Nueva venta).{% endcomment %}
 <div class="col-md-6">
-  <label for="nombres_c" class="form-label">Nombres</label>
-  <input id="nombres_c" name="nombres_c" class="form-control" type="text" maxlength="80" />
+  <label for="nombres_c" class="form-label">Nombres <span class="cam-required" aria-hidden="true">*</span></label>
+  <input id="nombres_c" name="nombres_c" class="form-control" type="text" maxlength="80" required autocomplete="given-name" />
+  <div class="cam-field-error" id="nombres_c-error" hidden></div>
 </div>
 <div class="col-md-6">
-  <label for="apellidos_c" class="form-label">Apellidos</label>
-  <input id="apellidos_c" name="apellidos_c" class="form-control" type="text" maxlength="80" />
+  <label for="apellidos_c" class="form-label">Apellidos <span class="cam-required" aria-hidden="true">*</span></label>
+  <input id="apellidos_c" name="apellidos_c" class="form-control" type="text" maxlength="80" required autocomplete="family-name" />
+  <div class="cam-field-error" id="apellidos_c-error" hidden></div>
 </div>
 <div class="col-md-6">
-  <label for="telefono_c" class="form-label">Teléfono</label>
-  <input id="telefono_c" name="telefono_c" class="form-control" type="tel" maxlength="25" />
+  <label for="telefono_c" class="form-label">Teléfono <span class="cam-required" aria-hidden="true">*</span></label>
+  <input id="telefono_c" name="telefono_c" class="form-control" type="tel" maxlength="25" required autocomplete="tel" placeholder="Ej.: 0414-1234567" />
+  <div class="cam-field-error" id="telefono_c-error" hidden></div>
 </div>
 <div class="col-md-6">
   <label for="correo_c" class="form-label">Correo</label>
-  <input id="correo_c" name="correo_c" class="form-control" type="email" maxlength="100" />
+  <input id="correo_c" name="correo_c" class="form-control" type="email" maxlength="100" autocomplete="email" placeholder="Opcional" />
+  <div class="cam-field-error" id="correo_c-error" hidden></div>
 </div>
 <div class="col-12">
   <label for="direccion_c" class="form-label">Dirección</label>
-  <input id="direccion_c" name="direccion_c" class="form-control" type="text" maxlength="150" />
+  <input id="direccion_c" name="direccion_c" class="form-control" type="text" maxlength="150" autocomplete="street-address" placeholder="Opcional" />
+  <div class="cam-field-error" id="direccion_c-error" hidden></div>
 </div>

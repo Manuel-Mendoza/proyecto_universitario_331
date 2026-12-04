@@ -43,7 +43,7 @@
             <dt class="col-sm-3">Peso inicial</dt>
             <dd class="col-sm-9">{{ animal.peso_inicial }} kg</dd>
             <dt class="col-sm-3">Color</dt>
-            <dd class="col-sm-9 mb-0">{{ animal.color }}</dd>
+            <dd class="col-sm-9 mb-0">{{ animal.color|default:"No registrado" }}</dd>
           </dl>
         </div>
       </section>
@@ -55,13 +55,13 @@
           <h2 id="owner-title" class="h4 mb-3">Propietario</h2>
           <dl class="row mb-0">
             <dt class="col-sm-3">Nombre</dt>
-            <dd class="col-sm-9">{{ animal.cliente.nombres_c }} {{ animal.cliente.apellidos_c }}</dd>
+            <dd class="col-sm-9"><a href="{% url 'cliente-detail' animal.cliente.pk %}">{{ animal.cliente.nombre_completo }}</a></dd>
             <dt class="col-sm-3">Teléfono</dt>
             <dd class="col-sm-9">{{ animal.cliente.telefono_c }}</dd>
             <dt class="col-sm-3">Correo</dt>
             <dd class="col-sm-9">{% if animal.cliente.correo_c %}{{ animal.cliente.correo_c }}{% else %}No registrado{% endif %}</dd>
             <dt class="col-sm-3">Dirección</dt>
-            <dd class="col-sm-9 mb-0">{{ animal.cliente.direccion_c }}</dd>
+            <dd class="col-sm-9 mb-0">{{ animal.cliente.direccion_c|default:"No registrada" }}</dd>
           </dl>
         </div>
       </section>

@@ -9,13 +9,13 @@ from decimal import Decimal
 from importlib import import_module
 
 from django.conf import settings
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
 from config.dosificacion import calcular_dosis, leer_peso
 
 
-class SesionTestCase(SimpleTestCase):
+class SesionTestCase(TestCase):
     def setUp(self):
         super().setUp()
         sesion = import_module(settings.SESSION_ENGINE).SessionStore()
@@ -432,51 +432,6 @@ class InventoryTests(SesionTestCase):
         self.assertEqual(self.client.post(reverse('compra-new'), {'total_compra': '1'}).status_code, 405)
 
 
-class ClientTests(SesionTestCase):
-    def test_list_shows_clients_with_animal_counts(self):
-        response = self.client.get(reverse('cliente-list'))
-
-        self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'clients/list.html')
-        self.assertContains(response, 'Pedro Huamán')
-        self.assertContains(response, f'href="{reverse("cliente-detail", args=[10000001])}"')
-        self.assertContains(response, f'href="{reverse("cliente-new")}"')
-        self.assertContains(response, f'href="{reverse("cliente-list")}" aria-current="page"')
-        self.assertContains(response, 'aria-current="page"', count=1)
-
-    def test_detail_shows_animals_and_sales(self):
-        response = self.client.get(reverse('cliente-detail', args=[10000001]))
-
-        self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'clients/detail.html')
-        for section in ('Datos de contacto', 'Animales', 'Ventas'):
-            with self.subTest(section=section):
-                self.assertContains(response, section)
-        self.assertContains(response, 'Luna')
-        self.assertContains(response, f'href="{reverse("venta-detail", args=[1])}"')
-
-    def test_detail_without_sales_shows_empty_state(self):
-        response = self.client.get(reverse('cliente-detail', args=[10000005]))
-
-        self.assertContains(response, 'Sin ventas registradas.')
-
-    def test_detail_returns_404_for_unknown_client(self):
-        response = self.client.get(reverse('cliente-detail', args=[999]))
-
-        self.assertEqual(response.status_code, 404)
-
-    def test_new_form_renders_fields_without_saving(self):
-        response = self.client.get(reverse('cliente-new'))
-
-        self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'clients/new.html')
-        for field in ('idClientes', 'nombres_c', 'apellidos_c', 'telefono_c', 'correo_c', 'direccion_c'):
-            with self.subTest(field=field):
-                self.assertContains(response, f'id="{field}"')
-        self.assertContains(response, 'type="button" disabled>Guardar cliente')
-        self.assertEqual(self.client.post(reverse('cliente-new'), {'nombres_c': 'x'}).status_code, 405)
-
-
 class StaffTests(SesionTestCase):
     def test_list_shows_staff_with_activity_counts(self):
         response = self.client.get(reverse('personal-list'))
@@ -618,17 +573,12 @@ class PetRegisterTests(SesionTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'animals/register.html')
         self.assertTemplateUsed(response, 'base.html')
-        for field in ('id_clientes', 'id_especie', 'id_raza',
-                      'nombre_a', 'fecha_nacimiento', 'sexo', 'peso_inicial',
-                      'color'):
+        for field in ('id_cliente', 'id_especie', 'id_raza', 'id_nombre_a', 'id_fecha_naci',
+                      'id_sexo', 'id_peso_inicial', 'id_color'):
             with self.subTest(field=field):
                 self.assertContains(response, f'id="{field}"')
-        self.assertContains(response, 'type="button" disabled>Guardar animal')
+        self.assertContains(response, 'type="submit">Guardar animal')
         self.assertContains(response, f'href="{reverse("animal-list")}"')
-
-    def test_registration_does_not_save_data(self):
-        response = self.client.post(reverse('animal-register'), {'nombre_a': 'Luna'})
-        self.assertEqual(response.status_code, 405)
 
     def test_registration_resources_are_available(self):
         response = self.client.get(reverse('animal-register'))

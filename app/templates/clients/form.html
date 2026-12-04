@@ -1,0 +1,41 @@
+{% extends 'layouts/app.html' %}
+{% block title %}{% if cliente %}Editar cliente{% else %}Nuevo cliente{% endif %}{% endblock %}
+{% block content %}
+  <p class="text-primary fw-semibold mb-2">CLIENTES</p>
+  <h1 class="h2">{% if cliente %}Editar cliente{% else %}Nuevo cliente{% endif %}</h1>
+  <p class="text-muted mb-4">
+    {% if cliente %}Actualiza los datos de contacto de {{ cliente.nombre_completo }}.{% else %}Completa los datos de contacto del propietario.{% endif %}
+    Los campos con <span class="cam-required">*</span> son obligatorios.
+  </p>
+
+  {% if form.errors %}
+  <div class="alert cam-alert cam-alert-error" role="alert">
+    <i class="mdi mdi-alert-circle-outline" aria-hidden="true"></i>
+    <span>Revisa los campos marcados para continuar.</span>
+  </div>
+  {% endif %}
+  {% for error in form.non_field_errors %}<div class="cam-field-error mb-3">{{ error }}</div>{% endfor %}
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <section class="card mb-4" aria-labelledby="client-form-title">
+      <div class="card-body">
+        <h2 id="client-form-title" class="h4 mb-3">Datos del cliente</h2>
+        <div class="row g-4">
+          {% include 'components/form_field.html' with field=form.cedula %}
+          <div class="col-md-6 d-none d-md-block"></div>
+          {% include 'components/form_field.html' with field=form.nombres_c %}
+          {% include 'components/form_field.html' with field=form.apellidos_c %}
+          {% include 'components/form_field.html' with field=form.telefono_c %}
+          {% include 'components/form_field.html' with field=form.correo_c %}
+          {% include 'components/form_field.html' with field=form.direccion_c col='col-12' %}
+        </div>
+      </div>
+    </section>
+
+    <div class="d-flex flex-wrap gap-3">
+      <button class="btn btn-primary" type="submit">{% if cliente %}Guardar cambios{% else %}Registrar cliente{% endif %}</button>
+      <a class="btn btn-light" href="{% if cliente %}{% url 'cliente-detail' cliente.pk %}{% else %}{% url 'cliente-list' %}{% endif %}">Cancelar</a>
+    </div>
+  </form>
+{% endblock %}

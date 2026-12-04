@@ -633,3 +633,127 @@ select.form-select:focus {
     display: none;
   }
 }
+
+/* Mensajes, formularios y acciones del CRUD. */
+.cam-messages {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.cam-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--borde);
+  border-left-width: 4px;
+  border-radius: 8px;
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+.cam-messages .cam-alert {
+  margin: 0;
+}
+
+.cam-alert .mdi {
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.cam-alert-success {
+  border-left-color: var(--exito);
+  background: color-mix(in srgb, var(--exito) 8%, var(--superficie));
+}
+
+.cam-alert-success .mdi {
+  color: var(--exito);
+}
+
+.cam-alert-error {
+  border-left-color: var(--error);
+  background: color-mix(in srgb, var(--error) 7%, var(--superficie));
+}
+
+.cam-alert-error .mdi {
+  color: var(--error);
+}
+
+.cam-required {
+  color: var(--error);
+  font-weight: 700;
+}
+
+.cam-field-error {
+  margin-top: 6px;
+  color: var(--error);
+  font-size: 0.85rem;
+}
+
+.cam-app .form-control[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+.cam-app .form-control[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--error) 20%, transparent);
+}
+
+.cam-app .form-control:disabled {
+  background: var(--fondo);
+  color: var(--texto-secundario);
+}
+
+.cam-search {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cam-search .mdi {
+  position: absolute;
+  top: 11px;
+  left: 12px;
+  font-size: 1.2rem;
+  color: var(--texto-secundario);
+  pointer-events: none;
+}
+
+.cam-app .cam-search input[type="search"].form-control {
+  flex: 1 1 240px;
+  padding-left: 2.4rem;
+}
+
+.btn-danger {
+  --bs-btn-bg: var(--error);
+  --bs-btn-border-color: var(--error);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--error), black 15%);
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--error), black 15%);
+  color: var(--texto-inverso);
+  background-color: var(--error);
+  border-color: var(--error);
+}
+
+.btn-danger:hover,
+.btn-danger:focus {
+  color: var(--texto-inverso);
+  background-color: color-mix(in srgb, var(--error), black 15%);
+}
+
+.cam-btn-danger-text,
+.cam-btn-danger-text:hover,
+.cam-btn-danger-text:focus {
+  color: var(--error);
+}
+
+.cam-danger-card {
+  border-top: 3px solid var(--error);
+}
+
+.cam-btn-icon {
+  padding: 4px 8px;
+  font-size: 1.1rem;
+  line-height: 1;
+}
